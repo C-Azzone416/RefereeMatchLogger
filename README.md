@@ -102,7 +102,7 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 | Method | Route | Description |
 |---|---|---|
 | GET | `/api/profile` | Get the current user's profile |
-| PATCH | `/api/profile` | Update name and email (both required). Omitted badge, grade, or state are cleared. To change password, send `currentPassword` and `newPassword` |
+| PATCH | `/api/profile` | Update name and email (both required). Body keys: `name`, `email`, `badgeNumber`, `currentGrade`, `state`. Omitted or empty `badgeNumber`, `currentGrade`, or `state` are cleared to null. GET returns the grade as `grade`, but PATCH expects `currentGrade`, so echoing the GET response back clears the grade. To change password, send `currentPassword` and `newPassword` (min 8 characters) |
 
 ### Matches
 | Method | Route | Description |
