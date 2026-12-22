@@ -1,0 +1,173 @@
+# RefereeMatchLogger
+
+A mobile-first web app for non-professional US Soccer referees to log matches, track game events, and generate match and supplemental reports.
+
+## What it does
+
+- **Game log**: tap-to-log goals, cards, substitutions, injuries, and notes during a match. The period is auto-detected from the minute entered and the match's half length. A "Second caution" red card is pre-filled on the supplemental report.
+- **Match reports**: printable match report (PDF) with the event log, score, half-time score, and post-match narrative. Reports can also be exported to the arbiter and emailed.
+- **Supplemental reports**: a draft is auto-created for every red card. Reports can also be created manually for other incident types: send-off, coach/team official dismissal, referee abuse or assault, serious injury, match abandonment, and other. Each report can be filed to WYS, WPL, WASA, USSF, email, or other destinations, and shows a deadline based on the destination.
+- **Match history**: filterable list, defaulting to matches from the last 30 days. Filter by role, age group, or competition level, or search by team, coach, venue, or competition name.
+- **Profile**: stores name, email, badge number, referee grade, and state association. Password can be changed here.
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router, TypeScript) |
+| Database | PostgreSQL via Prisma ORM |
+| Auth | iron-session (cookie-based, 30-day sessions); email verification with a 6-digit code |
+| Email | Nodemailer over SMTP |
+| Styling | Tailwind CSS |
+| Passwords | bcryptjs (cost factor 12) |
+| PDF | @react-pdf/renderer |
+
+## Getting started
+
+**Prerequisites:** Node.js (a version supported by Next.js 16), npm, and a reachable PostgreSQL database.
+
+```bash
+# Install dependencies
+npm install
+
+# Create .env.local (see "Environment variables" below)
+# and set DATABASE_URL and SESSION_SECRET
+
+# Generate the Prisma client and apply migrations
+npx prisma migrate dev
+
+# Seed a test user (test@referee.local / password123)
+npm run db:seed
+
+# Start the dev server
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+Other scripts from `package.json`:
+
+| Script | Command |
+|---|---|
+| `npm run build` | `prisma generate && next build` |
+| `npm run start` | `next start` (run after `build`) |
+| `npm run db:generate` | `prisma generate` |
+| `npm run db:migrate` | `prisma migrate dev` |
+| `npm run db:studio` | `prisma studio` |
+
+## Environment variables
+
+Create a `.env.local` file in the project root. The repo does not include an example file.
+
+```env
+# PostgreSQL connection string (required)
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE"
+
+# Session cookie secret, at least 32 random characters (required)
+SESSION_SECRET="at-least-32-characters-random-string"
+
+# Public base URL used in password-reset links (optional, defaults to http://localhost:3000)
+APP_URL="http://localhost:3000"
+
+# SMTP settings for verification, password-reset, and report emails
+SMTP_HOST="smtp.example.com"
+SMTP_PORT="587"
+SMTP_SECURE="false"
+SMTP_USER="user"
+SMTP_PASS="password"
+SMTP_FROM="RefereeMatchLogger <noreply@example.com>"
+```
+
+`SMTP_PORT` defaults to 587 and `SMTP_SECURE` is true only when set to `"true"`. Email-dependent features (registration verification, password reset, emailed reports) will not work without SMTP configured.
+
+## API overview
+
+All routes except the auth routes require a logged-in session (cookie). Errors return `{ "error": "..." }` with an appropriate status code.
+
+### Auth
+| Method | Route | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Create account and send a verification code |
+| POST | `/api/auth/verify-email` | Verify email with the 6-digit code |
+| POST | `/api/auth/resend-verification` | Send a new verification code |
+| POST | `/api/auth/login` | Log in (email must be verified) |
+| POST | `/api/auth/logout` | Log out |
+| POST | `/api/auth/forgot-password` | Send a password-reset link |
+| POST | `/api/auth/reset-password` | Set a new password using a reset token |
+
+### Profile
+| Method | Route | Description |
+|---|---|---|
+| GET | `/api/profile` | Get the current user's profile |
+| PATCH | `/api/profile` | Update name, email, badge, grade, state, or password (requires `currentPassword` and `newPassword` to change password) |
+
+### Matches
+| Method | Route | Description |
+|---|---|---|
+| GET | `/api/matches` | List matches. Defaults to the last 30 days. Supports `role`, `ageGroup`, `competitionLevel`, `dateFrom`, `dateTo`, `q`, `limit` (default 20, max 100), and `offset` query params |
+| POST | `/api/matches` | Create a match |
+| GET | `/api/matches/[id]` | Match detail with events and a pending supplemental count |
+| PATCH | `/api/matches/[id]` | Update scores, half-time scores, coaches, half length, overtime flag, narrative, abandon status, ET/PK flags, and center/AR officials |
+| DELETE | `/api/matches/[id]` | Delete a match (its events and supplemental reports are deleted with it) |
+
+### Match exports
+| Method | Route | Description |
+|---|---|---|
+| GET | `/api/matches/[id]/export/pdf` | Download the match report as a PDF |
+| GET | `/api/matches/[id]/export/arbiter` | Arbiter export for the match |
+| POST | `/api/matches/[id]/export/email` | Email the match report |
+
+### Events
+| Method | Route | Description |
+|---|---|---|
+| POST | `/api/matches/[id]/events` | Log an event. A `red_card` event also auto-creates a draft supplemental report. Returns the event fields plus `supplemental` (or `null`) |
+| DELETE | `/api/matches/[id]/events` | Delete an event by `eventId` in the body. A linked supplemental report is kept, with its link to the event cleared |
+
+### Supplemental reports
+| Method | Route | Description |
+|---|---|---|
+| GET | `/api/matches/[id]/supplementals` | List supplemental reports for a match, each with a computed `deadline` |
+| POST | `/api/matches/[id]/supplementals` | Create a supplemental report manually |
+| GET | `/api/matches/[id]/supplementals/[reportId]` | Get a single report with its computed `deadline` |
+| PATCH | `/api/matches/[id]/supplementals/[reportId]` | Update the report: narrative, status, submission destinations, structured details |
+| DELETE | `/api/matches/[id]/supplementals/[reportId]` | Delete a report |
+| POST | `/api/matches/[id]/supplementals/[reportId]/export/email` | Email the supplemental report |
+
+## Data model: key fields
+
+### Match
+
+| Field | Type | Notes |
+|---|---|---|
+| `halfLength` | Int (default 45) | Minutes per half. Used by the game log for period auto-detection |
+| `overtimePossible` | Boolean (default false) | When false, ET and penalty shootout periods are hidden |
+| `homeHeadCoach` / `awayHeadCoach` | String? | Searchable via `q` on the list endpoint |
+| `supplementalReports` | Relation | Deleted with the match |
+
+### Supplemental report statuses
+
+- `draft`: auto-created or saved without finishing
+- `complete`: marked done. Requires a `narrative` (the API returns an error otherwise)
+
+## Submission deadlines
+
+Each supplemental report can be filed to one or more destinations. The deadline is the match date plus the shortest deadline among the selected destinations. Destinations without an entry in the table default to 48 hours.
+
+| Destination | Deadline |
+|---|---|
+| WYS (Washington Youth Soccer, Ridgestar) | 24 hours |
+| WPL (Washington Premier League, Ridgestar) | 48 hours |
+| WASA (Washington Adult Soccer) | 24 hours |
+| USSF (US Soccer) | 24 hours |
+| email (league/assignor) | 48 hours (default) |
+| other | 48 hours |
+
+Submission destinations and deadlines are defined in `lib/supplementalTypes.ts`.
+
+## Development notes
+
+- Linting: `npm run lint` currently fails. Next.js 16 removed `next lint`, and the repo has no ESLint config file. Type checking with `npx tsc --noEmit` passes.
+
+## Contributing
+
+Open pull requests from feature branches into `main`.
