@@ -4,8 +4,8 @@ A mobile-first web app for non-professional US Soccer referees to log matches, t
 
 ## What it does
 
-- **Game log**: tap-to-log goals, cards, substitutions, injuries, and notes during a match. The period is auto-detected from the minute entered and the match's half length. A "Second caution" red card is pre-filled on the supplemental report.
-- **Match reports**: printable match report (PDF) with the event log, score, half-time score, and post-match narrative. Reports can also be exported to the arbiter and emailed.
+- **Game log**: tap-to-log goals, cards, substitutions, injuries, and notes during a match. The period is auto-detected from the minute entered and the match's half length. A second yellow for the same player (same team and number) asks you to confirm a "Second caution" review, then records the yellow and a red card; the red card creates a supplemental draft.
+- **Match reports**: printable match report (PDF) with the event log, score, half-time score, and post-match narrative. Reports can also be exported as an arbiter CSV and emailed. The half-time score and narrative have no input in the UI yet; they are set through the match PATCH API and shown in the report.
 - **Supplemental reports**: a draft is auto-created for every red card. Reports can also be created manually for other incident types: send-off, coach/team official dismissal, referee abuse or assault, serious injury, match abandonment, and other. Each report can be filed to WYS, WPL, WASA, USSF, email, or other destinations, and shows a deadline based on the destination.
 - **Match history**: filterable list, defaulting to matches from the last 30 days. Filter by role, age group, or competition level, or search by team, coach, venue, or competition name.
 - **Profile**: stores name, email, badge number, referee grade, and state association. Password can be changed here.
@@ -24,14 +24,15 @@ A mobile-first web app for non-professional US Soccer referees to log matches, t
 
 ## Getting started
 
-**Prerequisites:** Node.js (a version supported by Next.js 16), npm, and a reachable PostgreSQL database.
+**Prerequisites:** Node.js 20.9.0 or later (Next.js 16 requirement), npm, and a reachable PostgreSQL database.
 
 ```bash
 # Install dependencies
 npm install
 
-# Create .env.local (see "Environment variables" below)
-# and set DATABASE_URL and SESSION_SECRET
+# Create .env in the project root (see "Environment variables" below)
+# and set DATABASE_URL and SESSION_SECRET.
+# Prisma reads .env, not .env.local.
 
 # Generate the Prisma client and apply migrations
 npx prisma migrate dev
@@ -45,6 +46,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+The seed user is created with `emailVerified` false, so logging in as it returns 403 until its email is verified. Either verify it in Prisma Studio (`npm run db:studio`, set `emailVerified` to true on `test@referee.local`), or register a new account and enter the 6-digit code sent by email (this needs SMTP configured).
+
 Other scripts from `package.json`:
 
 | Script | Command |
@@ -57,7 +60,7 @@ Other scripts from `package.json`:
 
 ## Environment variables
 
-Create a `.env.local` file in the project root. The repo does not include an example file.
+Create a `.env` file in the project root. Prisma CLI commands read `.env` and do not load `.env.local`. Next.js also reads `.env`, so one file works for both. The repo does not include an example file.
 
 ```env
 # PostgreSQL connection string (required)
@@ -99,7 +102,7 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 | Method | Route | Description |
 |---|---|---|
 | GET | `/api/profile` | Get the current user's profile |
-| PATCH | `/api/profile` | Update name, email, badge, grade, state, or password (requires `currentPassword` and `newPassword` to change password) |
+| PATCH | `/api/profile` | Update name and email (both required). Omitted badge, grade, or state are cleared. To change password, send `currentPassword` and `newPassword` |
 
 ### Matches
 | Method | Route | Description |
