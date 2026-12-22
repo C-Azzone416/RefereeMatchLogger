@@ -117,7 +117,7 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 | Method | Route | Description |
 |---|---|---|
 | GET | `/api/matches/[id]/export/pdf` | Download the match report as a PDF |
-| GET | `/api/matches/[id]/export/arbiter` | Arbiter export for the match |
+| GET | `/api/matches/[id]/export/arbiter` | Download the match as an arbiter CSV |
 | POST | `/api/matches/[id]/export/email` | Email the match report |
 
 ### Events
