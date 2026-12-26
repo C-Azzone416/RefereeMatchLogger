@@ -18,6 +18,7 @@ A mobile-first web app for non-professional US Soccer referees to log matches, t
 | Database | PostgreSQL via Prisma ORM |
 | Auth | iron-session (cookie-based, 30-day sessions); email verification with a 6-digit code |
 | Email | Nodemailer over SMTP |
+| Validation | Zod 4 (report email routes) |
 | Styling | Tailwind CSS |
 | Passwords | bcryptjs (cost factor 12) |
 | PDF | @react-pdf/renderer |

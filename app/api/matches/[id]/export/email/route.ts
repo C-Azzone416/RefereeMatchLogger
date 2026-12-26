@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { sendMatchReportEmail } from "@/lib/email";
 
 const schema = z.object({
-  to: z.string().email("Invalid email address"),
+  to: z.email("Invalid email address"),
 });
 
 export async function POST(
@@ -19,7 +19,7 @@ export async function POST(
     const body = await req.json();
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.errors[0].message }, { status: 400 });
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
     }
     const { to } = parsed.data;
 
