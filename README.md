@@ -46,7 +46,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-The seed user is created with `emailVerified` false, so logging in as it returns 403 until its email is verified. Either verify it in Prisma Studio (`npm run db:studio`, set `emailVerified` to true on `test@referee.local`), or register a new account and enter the 6-digit code sent by email (this needs SMTP configured).
+The seed user is created with its email already verified, so you can log in with it right away. Running the seed again also verifies an existing seed user. To register a new account instead, you need SMTP configured to receive the 6-digit code.
 
 Other scripts from `package.json`:
 
@@ -91,7 +91,7 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 | Method | Route | Description |
 |---|---|---|
 | POST | `/api/auth/register` | Create account and send a verification code |
-| POST | `/api/auth/verify-email` | Verify email with the 6-digit code |
+| POST | `/api/auth/verify-email` | Verify email with the 6-digit code (3 attempts per code; a new code is issued at most once a minute, including by registering again) |
 | POST | `/api/auth/resend-verification` | Send a new verification code |
 | POST | `/api/auth/login` | Log in (email must be verified) |
 | POST | `/api/auth/logout` | Log out |
@@ -159,7 +159,7 @@ Each supplemental report can be filed to one or more destinations. The deadline 
 | Destination | Deadline |
 |---|---|
 | WYS (Washington Youth Soccer, Ridgestar) | 24 hours |
-| WPL (Washington Premier League, Ridgestar) | 48 hours |
+| WPL (Washington Premier League, GotSport) | 48 hours |
 | WASA (Washington Adult Soccer) | 24 hours |
 | USSF (US Soccer) | 24 hours |
 | email (league/assignor) | 48 hours (default) |
