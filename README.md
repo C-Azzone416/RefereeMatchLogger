@@ -172,6 +172,7 @@ Submission destinations and deadlines are defined in `lib/supplementalTypes.ts`.
 - Security headers (CSP, frame, content-type, referrer and permissions policies, plus HSTS in production) are set in `next.config.ts`. A new external script, font, image or API host must be added to the CSP there.
 - Tests: `npm test` runs the Vitest suite in `__tests__/`. It mocks the database, so no PostgreSQL is needed. Vitest needs Node 20.19+ or 22.12+.
 - CI: every pull request runs lint, type check and tests (`.github/workflows/ci.yml`).
+- Dependencies: Dependabot alerts and security updates are enabled on the repository. Run `npm audit` to see what is outstanding.
 - Linting: `npm run lint` runs ESLint with the Next.js rules (`eslint.config.mjs`). Type checking: `npx tsc --noEmit`.
 
 ## Contributing
