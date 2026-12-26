@@ -3,10 +3,22 @@ import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
 import { Prisma, type GameEvent, type SupplementalReport } from "@prisma/client";
 import { offenseCodeToDetailType } from "@/lib/supplementalTypes";
+import { isDeepStrictEqual } from "util";
+
+const CAUTION_KEYS = [
+  "firstCautionMinute",
+  "firstCautionPeriod",
+  "firstCautionReason",
+  "secondCautionReason",
+];
 
 // The draft that POST creates for a red card, built from the event alone.
 function draftFromEvent(event: GameEvent) {
-  const reason = (event.detail as { reason?: string } | null)?.reason;
+  const eventDetail = (event.detail ?? {}) as Record<string, string | number>;
+  const reason = eventDetail.reason as string | undefined;
+  const cautions = Object.fromEntries(
+    CAUTION_KEYS.filter((key) => eventDetail[key]).map((key) => [key, eventDetail[key]])
+  );
 
   return {
     incidentType: "send_off",
@@ -19,12 +31,20 @@ function draftFromEvent(event: GameEvent) {
     offenseCode: reason || null,
     // Pre-populate second caution details if applicable
     details:
-      reason === "Second caution"
-        ? { secondCautionReason: reason }
+      reason === "Second caution" && Object.keys(cautions).length > 0
+        ? cautions
         : reason
           ? { detailType: offenseCodeToDetailType(reason) }
           : null,
   };
+}
+
+// Red cards logged before the cautions were carried in the event got this draft.
+function isLegacySecondCaution(report: SupplementalReport, event: GameEvent): boolean {
+  return (
+    isDeepStrictEqual(event.detail, { reason: "Second caution" }) &&
+    isDeepStrictEqual(report.details, { secondCautionReason: "Second caution" })
+  );
 }
 
 // True only if every value is still what POST wrote, so deleting loses nothing.
@@ -36,7 +56,8 @@ function isUntouchedDraft(report: SupplementalReport, event: GameEvent): boolean
     Object.entries(columns).every(
       ([key, value]) => report[key as keyof typeof columns] === value
     ) &&
-    JSON.stringify(report.details) === JSON.stringify(details) &&
+    // Postgres reorders JSON keys, so compare by value
+    (isDeepStrictEqual(report.details, details) || isLegacySecondCaution(report, event)) &&
     !report.officialName &&
     !report.officialRole &&
     !report.fieldLocation &&

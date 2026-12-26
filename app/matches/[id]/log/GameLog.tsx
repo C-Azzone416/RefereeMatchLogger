@@ -205,17 +205,28 @@ export default function GameLog({ match }: { match: Match }) {
     });
 
     if (event) {
-      setEvents((prev) => [...prev, event]);
+      // Added to the list together, so the confirm step never sees this yellow as a prior one
+      const logged = [event];
 
       // Second yellow → also create red card
       if (selectedType === "yellow_card" && detail.secondYellow) {
         const redCard = await postEvent(match.id, {
           ...basePayload,
           eventType: "red_card",
-          detail: { reason: "Second caution" },
-        });
-        if (redCard) setEvents((prev) => [...prev, redCard]);
+          // Carried into the draft supplemental report
+          detail: {
+            reason: "Second caution",
+            ...(detail.reason ? { secondCautionReason: detail.reason } : {}),
+            ...(existingYellow && {
+              firstCautionMinute: existingYellow.minute,
+              firstCautionPeriod: existingYellow.period,
+              ...(existingYellow.detail?.reason && { firstCautionReason: existingYellow.detail.reason }),
+            }),
+          },
+        }).catch(() => null);
+        if (redCard) logged.push(redCard);
       }
+      setEvents((prev) => [...prev, ...logged]);
 
       // Update score for goals
       if (selectedType === "goal") {
@@ -428,6 +439,13 @@ export default function GameLog({ match }: { match: Match }) {
                     </div>
                   </div>
                 </div>
+
+                {!existingYellow && (
+                  <div role="alert" className="bg-red-50 border border-red-300 rounded-lg px-3 py-2 text-sm text-red-800">
+                    <span className="font-semibold">No first yellow on record for this player.</span>{" "}
+                    Check the team and number before confirming this is a second caution.
+                  </div>
+                )}
 
                 {/* Prior yellow reference */}
                 {existingYellow && (

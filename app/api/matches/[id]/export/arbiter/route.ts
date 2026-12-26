@@ -50,7 +50,7 @@ function buildSendOffLines(events: GameEvent[], homeTeam: string, awayTeam: stri
         e.playerName || "",
         e.playerNumber || "",
         detail.reason || "",
-        detail.secondYellow ? "Send Off (2nd Caution)" : "Send Off",
+        detail.reason === "Second caution" ? "Send Off (2nd Caution)" : "Send Off",
       ].filter(Boolean).join(" | ");
     })
     .join("; ");
