@@ -8,7 +8,7 @@ async function main() {
 
   const user = await db.user.upsert({
     where: { email: "test@referee.local" },
-    update: {},
+    update: { emailVerified: true },
     create: {
       email: "test@referee.local",
       passwordHash,
@@ -16,6 +16,7 @@ async function main() {
       badgeNumber: "TEST-001",
       currentGrade: "Grade 8",
       state: "California",
+      emailVerified: true,
     },
   });
 

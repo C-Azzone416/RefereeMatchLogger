@@ -46,7 +46,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-The seed user is created with `emailVerified` false, so logging in as it returns 403 until its email is verified. Either verify it in Prisma Studio (`npm run db:studio`, set `emailVerified` to true on `test@referee.local`), or register a new account and enter the 6-digit code sent by email (this needs SMTP configured).
+The seed user is created with its email already verified, so you can log in with it right away. Running the seed again also verifies an existing seed user. To register a new account instead, you need SMTP configured to receive the 6-digit code.
 
 Other scripts from `package.json`:
 
