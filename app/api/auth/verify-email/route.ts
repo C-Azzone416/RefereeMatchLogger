@@ -44,12 +44,21 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Count the attempt before checking the code, so that concurrent requests
+  // cannot get more than MAX_ATTEMPTS guesses between them.
+  const { count } = await db.user.updateMany({
+    where: { id: user.id, emailVerificationAttempts: { lt: MAX_ATTEMPTS } },
+    data: { emailVerificationAttempts: { increment: 1 } },
+  });
+  if (count === 0) {
+    return NextResponse.json(
+      { error: "Too many incorrect attempts. Please request a new code.", tooManyAttempts: true },
+      { status: 400 }
+    );
+  }
+
   const codeHash = hashCode(String(code).trim());
   if (codeHash !== user.emailVerificationCode) {
-    await db.user.update({
-      where: { id: user.id },
-      data: { emailVerificationAttempts: { increment: 1 } },
-    });
     const attemptsLeft = MAX_ATTEMPTS - (user.emailVerificationAttempts + 1);
     return NextResponse.json(
       { error: `Incorrect code. ${attemptsLeft} attempt${attemptsLeft === 1 ? "" : "s"} remaining.` },

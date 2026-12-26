@@ -4,6 +4,8 @@ import crypto from "crypto";
 import { db } from "@/lib/db";
 import { sendVerificationEmail } from "@/lib/email";
 
+const RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds
+
 function generateCode(): string {
   return String(crypto.randomInt(100000, 999999));
 }
@@ -35,8 +37,17 @@ export async function POST(req: NextRequest) {
     const code = generateCode();
     const expiry = new Date(Date.now() + 15 * 60 * 1000);
 
-    await db.user.update({
-      where: { id: existing.id },
+    // A new code also resets the attempt count, so it is held to the same
+    // cooldown as resend-verification. The condition is part of the update so
+    // that concurrent requests cannot all pass it.
+    const { count } = await db.user.updateMany({
+      where: {
+        id: existing.id,
+        OR: [
+          { emailVerificationSentAt: null },
+          { emailVerificationSentAt: { lte: new Date(Date.now() - RESEND_COOLDOWN_MS) } },
+        ],
+      },
       data: {
         emailVerificationCode: hashCode(code),
         emailVerificationExpiry: expiry,
@@ -45,7 +56,10 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    await sendVerificationEmail(email.toLowerCase(), code);
+    // Within the cooldown the code already sent stays valid.
+    if (count > 0) {
+      await sendVerificationEmail(email.toLowerCase(), code);
+    }
 
     return NextResponse.json({ ok: true, emailVerified: false });
   }
