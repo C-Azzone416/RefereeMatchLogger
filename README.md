@@ -4,9 +4,9 @@ A mobile-first web app for non-professional US Soccer referees to log matches, t
 
 ## What it does
 
-- **Game log**: tap-to-log goals, cards, substitutions, injuries, and notes during a match. The period is auto-detected from the minute entered and the match's half length. A second yellow for the same player (same team and number) asks you to confirm a "Second caution" review, warns if no first yellow is on record, then records the yellow and a red card; the red card creates a supplemental draft with both cautions filled in.
+- **Game log**: a scrollable event list above tap-to-log buttons for goals, cards, substitutions, injuries, and notes during a match. The period is auto-detected from the minute entered and the match's half length. A second yellow for the same player (same team and number) asks you to confirm a "Second caution" review, warns if no first yellow is on record, then records the yellow and a red card; the red card creates a supplemental draft with both cautions filled in.
 - **Match reports**: printable match report (PDF) with the event log, score, half-time score, and post-match narrative. Reports can also be exported as an arbiter CSV and emailed. The half-time score and narrative have no input in the UI yet; they are set through the match PATCH API and shown in the report.
-- **Supplemental reports**: a draft is auto-created for every red card. Reports can also be created manually for other incident types: send-off, coach/team official dismissal, referee abuse or assault, serious injury, match abandonment, and other. Each report can be filed to WYS, WPL, WASA, USSF, email, or other destinations, and shows a deadline based on the destination.
+- **Supplemental reports**: a draft is auto-created for every red card, and "File supplemental" in the game log opens it. Reports can also be created manually for other incident types: send-off, coach/team official dismissal, referee abuse or assault, serious injury, match abandonment, and other. Each report can be filed to WYS, WPL, WASA, USSF, email, or other destinations, and shows a deadline based on the destination.
 - **Match history**: filterable list, defaulting to matches from the last 30 days. Filter by role, age group, or competition level, or search by team, coach, venue, or competition name.
 - **Profile**: stores name, email, badge number, referee grade, and state association. Password can be changed here.
 
@@ -108,7 +108,7 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 ### Matches
 | Method | Route | Description |
 |---|---|---|
-| GET | `/api/matches` | List matches. Defaults to the last 30 days. Supports `role`, `ageGroup`, `competitionLevel`, `dateFrom`, `dateTo`, `q`, `limit` (default 20, max 100), and `offset` query params |
+| GET | `/api/matches` | List matches (each with a `dateLabel` for display). Defaults to the last 30 days. Supports `role`, `ageGroup`, `competitionLevel`, `dateFrom`, `dateTo`, `q`, `limit` (default 20, max 100), and `offset` query params |
 | POST | `/api/matches` | Create a match |
 | GET | `/api/matches/[id]` | Match detail with events and a pending supplemental count |
 | PATCH | `/api/matches/[id]` | Update scores, half-time scores, coaches, half length, overtime flag, narrative, abandon status, ET/PK flags, and center/AR officials |

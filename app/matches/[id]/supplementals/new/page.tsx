@@ -20,6 +20,16 @@ export default async function NewSupplementalPage({
   });
   if (!match) redirect("/dashboard");
 
+  // Red cards already have a draft, and an event can only have one report, so
+  // "File supplemental" must open that one instead of starting another.
+  if (sp.eventId) {
+    const existing = await db.supplementalReport.findFirst({
+      where: { gameEventId: sp.eventId, matchId: id },
+      select: { id: true },
+    });
+    if (existing) redirect(`/matches/${id}/supplementals/${existing.id}`);
+  }
+
   const prefill = {
     gameEventId: sp.eventId,
     incidentType: sp.incidentType ?? (sp.eventId ? "send_off" : undefined),

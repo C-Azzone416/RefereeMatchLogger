@@ -169,6 +169,7 @@ describe("GET /api/matches", () => {
         id: "m-1",
         homeTeam: "Red FC",
         awayTeam: "Blue United",
+        date: new Date(2026, 2, 7),
         events: [{ eventType: "goal" }, { eventType: "yellow_card" }],
         _count: { supplementalReports: 0 },
       } as any,
@@ -191,6 +192,7 @@ describe("GET /api/matches", () => {
         id: "m-1",
         homeTeam: "A",
         awayTeam: "B",
+        date: new Date(2026, 2, 7),
         events: [
           { eventType: "goal" },
           { eventType: "goal" },
@@ -252,5 +254,18 @@ describe("GET /api/matches", () => {
     vi.mocked(db.match.findMany).mockRejectedValue(new Error("DB failure"));
     const res = await GET(getRequest());
     expect(res.status).toBe(500);
+  });
+});
+
+describe("GET /api/matches date label", () => {
+  it("labels each match with its kick-off date as stored", async () => {
+    authSession();
+    vi.mocked(db.match.count).mockResolvedValue(1);
+    vi.mocked(db.match.findMany).mockResolvedValue([
+      { date: new Date(2026, 2, 7, 23, 30), events: [], _count: { supplementalReports: 0 } },
+    ] as any);
+
+    const body = await (await GET(getRequest())).json();
+    expect(body.matches[0].dateLabel).toBe("Mar 7, 2026");
   });
 });
