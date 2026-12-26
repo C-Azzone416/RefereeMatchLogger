@@ -1,17 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
 import { db } from "@/lib/db";
-import { sendVerificationEmail } from "@/lib/email";
-
-const RESEND_COOLDOWN_MS = 60 * 1000; // 60 seconds
-
-function generateCode(): string {
-  return String(crypto.randomInt(100000, 999999));
-}
-
-function hashCode(code: string): string {
-  return crypto.createHash("sha256").update(code).digest("hex");
-}
+import { issueVerificationCode, RESEND_COOLDOWN_MS } from "@/lib/verification";
 
 export async function POST(req: NextRequest) {
   const { email } = await req.json();
@@ -38,20 +27,13 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const code = generateCode();
-  const expiry = new Date(Date.now() + 15 * 60 * 1000);
-
-  await db.user.update({
-    where: { id: user.id },
-    data: {
-      emailVerificationCode: hashCode(code),
-      emailVerificationExpiry: expiry,
-      emailVerificationAttempts: 0,
-      emailVerificationSentAt: new Date(),
-    },
-  });
-
-  await sendVerificationEmail(email.toLowerCase(), code);
+  // False here means a concurrent request issued a code first.
+  if (!(await issueVerificationCode(user.id, user.email))) {
+    return NextResponse.json(
+      { error: `Please wait ${RESEND_COOLDOWN_MS / 1000} seconds before requesting another code.` },
+      { status: 429 }
+    );
+  }
 
   return NextResponse.json({ ok: true });
 }

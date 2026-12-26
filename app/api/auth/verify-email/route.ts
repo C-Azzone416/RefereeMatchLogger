@@ -1,13 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import crypto from "crypto";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { hashCode } from "@/lib/verification";
 
 const MAX_ATTEMPTS = 3;
-
-function hashCode(code: string): string {
-  return crypto.createHash("sha256").update(code).digest("hex");
-}
 
 export async function POST(req: NextRequest) {
   const { email, code } = await req.json();
@@ -46,11 +42,23 @@ export async function POST(req: NextRequest) {
 
   // Count the attempt before checking the code, so that concurrent requests
   // cannot get more than MAX_ATTEMPTS guesses between them.
+  // The code must also still be the one read above, not a newer one.
   const { count } = await db.user.updateMany({
-    where: { id: user.id, emailVerificationAttempts: { lt: MAX_ATTEMPTS } },
+    where: {
+      id: user.id,
+      emailVerificationCode: user.emailVerificationCode,
+      emailVerificationAttempts: { lt: MAX_ATTEMPTS },
+    },
     data: { emailVerificationAttempts: { increment: 1 } },
   });
   if (count === 0) {
+    const current = await db.user.findUnique({ where: { id: user.id } });
+    if (current?.emailVerificationCode !== user.emailVerificationCode) {
+      return NextResponse.json(
+        { error: "That code has been replaced. Enter the newest code we sent." },
+        { status: 400 }
+      );
+    }
     return NextResponse.json(
       { error: "Too many incorrect attempts. Please request a new code.", tooManyAttempts: true },
       { status: 400 }
