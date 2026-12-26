@@ -169,6 +169,7 @@ Submission destinations and deadlines are defined in `lib/supplementalTypes.ts`.
 
 ## Development notes
 
+- Security headers (CSP, frame, content-type, referrer and permissions policies, plus HSTS in production) are set in `next.config.ts`. A new external script, font, image or API host must be added to the CSP there.
 - Linting: `npm run lint` runs ESLint with the Next.js rules (`eslint.config.mjs`). Type checking: `npx tsc --noEmit`.
 
 ## Contributing

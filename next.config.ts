@@ -24,7 +24,8 @@ const securityHeaders = [
     value: [
       "default-src 'self'",
       // Next.js App Router requires 'unsafe-inline' for hydration scripts
-      "script-src 'self' 'unsafe-inline'",
+      // React's development build also needs eval
+      `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self'",
