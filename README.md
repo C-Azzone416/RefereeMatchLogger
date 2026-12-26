@@ -81,7 +81,7 @@ SMTP_PASS="password"
 SMTP_FROM="RefereeMatchLogger <noreply@example.com>"
 ```
 
-`SMTP_PORT` defaults to 587 and `SMTP_SECURE` is true only when set to `"true"`. Email-dependent features (registration verification, password reset, emailed reports) will not work without SMTP configured.
+`SMTP_FROM` must be one well-formed address, with or without a display name; Nodemailer refuses malformed senders and recipients. `SMTP_PORT` defaults to 587 and `SMTP_SECURE` is true only when set to `"true"`. Email-dependent features (registration verification, password reset, emailed reports) will not work without SMTP configured.
 
 ## API overview
 
