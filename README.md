@@ -169,7 +169,7 @@ Submission destinations and deadlines are defined in `lib/supplementalTypes.ts`.
 
 ## Development notes
 
-- Linting: `npm run lint` currently fails. Next.js 16 removed `next lint`, and the repo has no ESLint config file. Type checking with `npx tsc --noEmit` passes.
+- Linting: `npm run lint` runs ESLint with the Next.js rules (`eslint.config.mjs`). Type checking: `npx tsc --noEmit`.
 
 ## Contributing
 

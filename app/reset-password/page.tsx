@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
@@ -12,11 +12,7 @@ function ResetPasswordForm() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!token) setError("Invalid reset link. Please request a new one.");
-  }, [token]);
+  const [error, setError] = useState(token ? "" : "Invalid reset link. Please request a new one.");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

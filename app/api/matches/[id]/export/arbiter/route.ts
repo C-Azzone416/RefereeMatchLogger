@@ -93,10 +93,6 @@ export async function GET(
     const cautions = buildCautionLines(match.events, match.homeTeam, match.awayTeam);
     const sendOffs = buildSendOffLines(match.events, match.homeTeam, match.awayTeam);
 
-    const goalEvents = match.events.filter((e) => e.eventType === "goal");
-    const homeGoals = goalEvents.filter((e) => e.team === "home").length;
-    const awayGoals = goalEvents.filter((e) => e.team === "away").length;
-
     const headers = [
       "Date",
       "Time",
