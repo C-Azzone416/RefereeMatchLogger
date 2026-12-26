@@ -169,6 +169,7 @@ describe("GET /api/matches", () => {
         id: "m-1",
         homeTeam: "Red FC",
         awayTeam: "Blue United",
+        date: new Date(2026, 2, 7),
         events: [{ eventType: "goal" }, { eventType: "yellow_card" }],
         _count: { supplementalReports: 0 },
       } as any,
@@ -191,6 +192,7 @@ describe("GET /api/matches", () => {
         id: "m-1",
         homeTeam: "A",
         awayTeam: "B",
+        date: new Date(2026, 2, 7),
         events: [
           { eventType: "goal" },
           { eventType: "goal" },
