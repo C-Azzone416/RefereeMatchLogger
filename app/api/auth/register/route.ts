@@ -1,18 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
+import { z } from "zod";
+import { parseBody, requiredString } from "@/lib/parseBody";
 import { issueVerificationCode } from "@/lib/verification";
 
+const required = requiredString("Name, email, and password required");
+const schema = z.object({
+  name: required,
+  email: required.pipe(z.email("Invalid email address")),
+  password: required.min(8, "Password must be at least 8 characters"),
+  badgeNumber: z.string().nullish(),
+  currentGrade: z.string().nullish(),
+  state: z.string().nullish(),
+});
+
 export async function POST(req: NextRequest) {
-  const { name, email, password, badgeNumber, currentGrade, state } = await req.json();
-
-  if (!name || !email || !password) {
-    return NextResponse.json({ error: "Name, email, and password required" }, { status: 400 });
-  }
-
-  if (password.length < 8) {
-    return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
-  }
+  const { data, response } = await parseBody(req, schema);
+  if (response) return response;
+  const { name, email, password, badgeNumber, currentGrade, state } = data;
 
   const existing = await db.user.findUnique({ where: { email: email.toLowerCase() } });
   if (existing) {

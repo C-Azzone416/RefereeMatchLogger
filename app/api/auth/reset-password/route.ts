@@ -2,21 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { db } from "@/lib/db";
+import { z } from "zod";
+import { parseBody, requiredString } from "@/lib/parseBody";
 
 function hashToken(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
 
+const required = requiredString("Token and new password required");
+const schema = z.object({
+  token: required,
+  password: required.min(8, "Password must be at least 8 characters"),
+});
+
 export async function POST(req: NextRequest) {
-  const { token, password } = await req.json();
-
-  if (!token || !password) {
-    return NextResponse.json({ error: "Token and new password required" }, { status: 400 });
-  }
-
-  if (password.length < 8) {
-    return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
-  }
+  const { data, response } = await parseBody(req, schema);
+  if (response) return response;
+  const { token, password } = data;
 
   const hashedToken = hashToken(token);
 
