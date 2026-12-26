@@ -40,3 +40,6 @@ export const emailAddress = z.email({ pattern: z.regexes.html5Email, error: "Inv
 
 /** A string that must be present and non-empty. */
 export const requiredString = (message: string) => z.string({ error: message }).min(1, message);
+
+/** Any JSON object, for routes that check their own fields. */
+export const jsonObject = z.record(z.string(), z.any());

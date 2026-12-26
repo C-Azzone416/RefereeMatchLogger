@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
+import { jsonObject, parseBody } from "@/lib/parseBody";
 import { format } from "date-fns";
 
 export async function POST(req: NextRequest) {
@@ -10,7 +11,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
+    const { data: body, response } = await parseBody(req, jsonObject);
+    if (response) return response;
     const {
       date, time, venue, field, competitionName, ageGroup, gender,
       competitionLevel, homeTeam, awayTeam, homeJerseyColor, awayJerseyColor,

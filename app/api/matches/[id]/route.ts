@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
+import { jsonObject, parseBody } from "@/lib/parseBody";
 
 export async function GET(
   _req: NextRequest,
@@ -46,7 +47,8 @@ export async function PATCH(
     const match = await db.match.findFirst({ where: { id, userId: session.userId } });
     if (!match) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    const body = await req.json();
+    const { data: body, response } = await parseBody(req, jsonObject);
+    if (response) return response;
 
     const updated = await db.match.update({
       where: { id },

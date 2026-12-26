@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
+import { jsonObject, parseBody } from "@/lib/parseBody";
 import { INCIDENT_TYPES, getDeadlineDate } from "@/lib/supplementalTypes";
 
 export async function GET(
@@ -49,7 +50,8 @@ export async function POST(
     const match = await db.match.findFirst({ where: { id, userId: session.userId } });
     if (!match) return NextResponse.json({ error: "Match not found" }, { status: 404 });
 
-    const body = await req.json();
+    const { data: body, response } = await parseBody(req, jsonObject);
+    if (response) return response;
     const {
       incidentType,
       gameEventId,

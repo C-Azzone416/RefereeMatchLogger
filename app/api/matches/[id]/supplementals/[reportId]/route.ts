@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
+import { jsonObject, parseBody } from "@/lib/parseBody";
 import { SUPPLEMENTAL_STATUSES, getDeadlineDate } from "@/lib/supplementalTypes";
 
 async function getReportAndVerify(matchId: string, reportId: string, userId: string) {
@@ -55,7 +56,8 @@ export async function PATCH(
     if (!match) return NextResponse.json({ error: "Match not found" }, { status: 404 });
     if (!report) return NextResponse.json({ error: "Report not found" }, { status: 404 });
 
-    const body = await req.json();
+    const { data: body, response } = await parseBody(req, jsonObject);
+    if (response) return response;
 
     // Validate status transition if provided
     if (body.status && !SUPPLEMENTAL_STATUSES.includes(body.status)) {
