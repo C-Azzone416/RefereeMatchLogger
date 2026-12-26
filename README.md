@@ -159,7 +159,7 @@ Each supplemental report can be filed to one or more destinations. The deadline 
 | Destination | Deadline |
 |---|---|
 | WYS (Washington Youth Soccer, Ridgestar) | 24 hours |
-| WPL (Washington Premier League, Ridgestar) | 48 hours |
+| WPL (Washington Premier League, GotSport) | 48 hours |
 | WASA (Washington Adult Soccer) | 24 hours |
 | USSF (US Soccer) | 24 hours |
 | email (league/assignor) | 48 hours (default) |
