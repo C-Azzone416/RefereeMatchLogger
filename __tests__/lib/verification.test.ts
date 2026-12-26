@@ -17,6 +17,14 @@ describe("issueVerificationCode", () => {
 
     expect(await issueVerificationCode("user-1", "a@example.com")).toBe(true);
 
+    // The cooldown has to be part of the update to hold under concurrent requests.
+    expect(vi.mocked(db.user.updateMany).mock.calls[0][0].where).toEqual({
+      id: "user-1",
+      OR: [
+        { emailVerificationSentAt: null },
+        { emailVerificationSentAt: { lte: expect.any(Date) } },
+      ],
+    });
     const code = vi.mocked(sendVerificationEmail).mock.calls[0][1];
     expect(vi.mocked(db.user.updateMany).mock.calls[0][0].data).toMatchObject({
       emailVerificationCode: hashCode(code),

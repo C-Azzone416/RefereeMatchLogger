@@ -288,11 +288,25 @@ describe("DELETE /api/matches/[id]/events", () => {
     expect(db.supplementalReport.delete).toHaveBeenCalledWith({ where: { id: "rep-1" } });
   });
 
+  it("deletes an untouched second-caution draft", async () => {
+    vi.mocked(db.supplementalReport.findUnique).mockResolvedValue({
+      ...autoDraft,
+      offenseCode: "Second caution",
+      details: { secondCautionReason: "Second caution" },
+    } as any);
+    await deleteStoredEvent("red_card", { reason: "Second caution" });
+    expect(db.supplementalReport.delete).toHaveBeenCalled();
+  });
+
   it.each([
     { narrative: "What happened" },
     { playerNumber: "10" },
     { details: { detailType: "violent", bodyPartUsed: "elbow" } },
     { status: "complete" },
+    { officialName: "Coach Smith" },
+    { officialRole: "Head Coach" },
+    { fieldLocation: "Center circle" },
+    { submittedTo: "WYS" },
   ])("keeps a report the referee changed: %o", async (change) => {
     vi.mocked(db.supplementalReport.findUnique).mockResolvedValue({ ...autoDraft, ...change } as any);
     await deleteStoredEvent("red_card", { reason: "Violent conduct" });
