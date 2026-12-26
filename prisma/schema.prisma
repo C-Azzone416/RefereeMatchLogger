@@ -136,7 +136,7 @@ model SupplementalReport {
   // Main narrative (plain language, facts only, Laws of the Game terminology)
   narrative     String?
 
-  // Offense-specific structured data — shape varies by incidentType, see lib/supplementalTypes.ts
+  // Offense-specific structured data — shape varies by incidentType, see SupplementalForm.tsx
   details       Json?
 
   // Submission tracking
