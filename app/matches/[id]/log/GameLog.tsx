@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 
 type GameEvent = {
@@ -111,8 +111,8 @@ async function postEvent(matchId: string, payload: object): Promise<GameEvent | 
   if (!res.ok) return null;
   const data = await res.json();
   // The events API returns { ...event, supplemental } — extract just the GameEvent fields
-  const { supplemental: _supplemental, ...event } = data;
-  return event as GameEvent;
+  delete data.supplemental;
+  return data as GameEvent;
 }
 
 export default function GameLog({ match }: { match: Match }) {
@@ -146,17 +146,15 @@ export default function GameLog({ match }: { match: Match }) {
         )
       : null;
 
-  // Auto-check "second yellow" when a prior caution is detected; uncheck when cleared
-  useEffect(() => {
-    if (selectedType !== "yellow_card") return;
-    if (existingYellow && !detail.secondYellow) {
-      setDetail((d) => ({ ...d, secondYellow: true }));
-    }
-    if (!existingYellow && detail.secondYellow) {
-      setDetail((d) => ({ ...d, secondYellow: false }));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [existingYellow]);
+  // Auto-check "second yellow" when a prior caution is detected; uncheck when cleared.
+  // Adjusted during render, and only when the detected caution changes, so the
+  // referee can still untick the box.
+  const priorYellowId = existingYellow?.id ?? null;
+  const [seenYellowId, setSeenYellowId] = useState<string | null>(null);
+  if (selectedType === "yellow_card" && priorYellowId !== seenYellowId) {
+    setSeenYellowId(priorYellowId);
+    setDetail((d) => ({ ...d, secondYellow: priorYellowId !== null }));
+  }
 
   function openForm(type: string) {
     setSelectedType(type);

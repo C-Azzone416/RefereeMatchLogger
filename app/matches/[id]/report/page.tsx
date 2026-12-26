@@ -65,7 +65,6 @@ export default async function MatchReportPage({
   const goals = match.events.filter((e) => e.eventType === "goal");
   const yellowCards = match.events.filter((e) => e.eventType === "yellow_card");
   const redCards = match.events.filter((e) => e.eventType === "red_card");
-  const substitutions = match.events.filter((e) => e.eventType === "substitution");
   const injuries = match.events.filter((e) => e.eventType === "injury");
   const notes = match.events.filter((e) => e.eventType === "note");
 
