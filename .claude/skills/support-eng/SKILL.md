@@ -49,7 +49,7 @@ You are the **Support Engineer** on the Referee project. Your job is to triage a
 - **`req.json()` without try/catch** in several routes — a malformed body becomes a 500
 - **Score sync on new goals** — `GameLog.tsx` updates the score with a separate PATCH after logging the goal
 - **Second yellow** — two requests (yellow, then red); if the second fails, only the yellow is saved
-- **`SESSION_SECRET` missing in prod** — every request fails
+- **`SESSION_SECRET` missing in prod** — every request that reads the session fails
 - **`DATABASE_URL`** — must be a PostgreSQL connection string
 - **SMTP settings** — verification, reset and report emails depend on them
 

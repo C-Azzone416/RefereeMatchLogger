@@ -94,8 +94,8 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 | Method | Route | Description |
 |---|---|---|
 | POST | `/api/auth/register` | Create account and send a verification code |
-| POST | `/api/auth/verify-email` | Verify email with the 6-digit code (3 attempts per code; a new code is issued at most once a minute, including by registering again; errors may carry `tooManyAttempts` or `expired`) |
-| POST | `/api/auth/resend-verification` | Send a new verification code |
+| POST | `/api/auth/verify-email` | Verify email with the 6-digit code and start a session (3 attempts per code; a new code is issued at most once a minute, including by registering again; errors may carry `tooManyAttempts` or `expired`) |
+| POST | `/api/auth/resend-verification` | Send a new verification code (200 even for an unknown address; 429 during the cooldown) |
 | POST | `/api/auth/login` | Log in (email must be verified; otherwise 403 with `emailVerified: false`) |
 | POST | `/api/auth/logout` | Log out |
 | POST | `/api/auth/forgot-password` | Send a password-reset link |
@@ -121,7 +121,7 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 |---|---|---|
 | GET | `/api/matches/[id]/export/pdf` | Download the match report as a PDF |
 | GET | `/api/matches/[id]/export/arbiter` | Download the match as an arbiter CSV |
-| POST | `/api/matches/[id]/export/email` | Email the match report |
+| POST | `/api/matches/[id]/export/email` | Email the match report to `{ "to": "<address>" }` |
 
 ### Events
 | Method | Route | Description |
@@ -137,7 +137,7 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 | GET | `/api/matches/[id]/supplementals/[reportId]` | Get a single report with its computed `deadline` |
 | PATCH | `/api/matches/[id]/supplementals/[reportId]` | Update the report: narrative, status, submission destinations, structured details |
 | DELETE | `/api/matches/[id]/supplementals/[reportId]` | Delete a report |
-| POST | `/api/matches/[id]/supplementals/[reportId]/export/email` | Email the supplemental report |
+| POST | `/api/matches/[id]/supplementals/[reportId]/export/email` | Email the supplemental report to `{ "to": "<address>" }` |
 
 ## Data model: key fields
 
