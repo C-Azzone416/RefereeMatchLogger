@@ -96,6 +96,10 @@ export async function DELETE(
 
     const { id } = await params;
     const { eventId } = await req.json();
+    // Prisma drops an undefined filter, which would match any event in the match.
+    if (!eventId) {
+      return NextResponse.json({ error: "Missing eventId" }, { status: 400 });
+    }
 
     const event = await db.gameEvent.findFirst({
       where: { id: eventId, match: { userId: session.userId, id } },
@@ -105,8 +109,23 @@ export async function DELETE(
       return NextResponse.json({ error: "Event not found" }, { status: 404 });
     }
 
-    // Cascade in schema handles deleting linked supplemental report
-    await db.gameEvent.delete({ where: { id: eventId } });
+    // The stored score is kept alongside the events, so removing a goal has to
+    // take it off the score too. An own goal counts for the other team.
+    await db.$transaction(async (tx) => {
+      // Cascade in schema handles deleting linked supplemental report
+      await tx.gameEvent.delete({ where: { id: eventId } });
+
+      if (event.eventType !== "goal") return;
+
+      const ownGoal = (event.detail as { ownGoal?: boolean } | null)?.ownGoal;
+      const scoredByHome = (event.team === "home") !== Boolean(ownGoal);
+      const field = scoredByHome ? "homeScore" : "awayScore";
+
+      await tx.match.updateMany({
+        where: { id, [field]: { gt: 0 } },
+        data: { [field]: { decrement: 1 } },
+      });
+    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {
