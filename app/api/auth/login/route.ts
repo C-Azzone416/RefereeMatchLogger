@@ -1,14 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
+import { z } from "zod";
+import { parseBody, requiredString } from "@/lib/parseBody";
 import { getSession } from "@/lib/session";
 
-export async function POST(req: NextRequest) {
-  const { email, password } = await req.json();
+const required = requiredString("Email and password required");
+const schema = z.object({ email: required, password: required });
 
-  if (!email || !password) {
-    return NextResponse.json({ error: "Email and password required" }, { status: 400 });
-  }
+export async function POST(req: NextRequest) {
+  const { data, response } = await parseBody(req, schema);
+  if (response) return response;
+  const { email, password } = data;
 
   const user = await db.user.findUnique({ where: { email: email.toLowerCase() } });
   if (!user) {

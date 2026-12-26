@@ -1,16 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { z } from "zod";
+import { parseBody, requiredString } from "@/lib/parseBody";
 import { getSession } from "@/lib/session";
 import { hashCode } from "@/lib/verification";
 
 const MAX_ATTEMPTS = 3;
 
-export async function POST(req: NextRequest) {
-  const { email, code } = await req.json();
+const schema = z.object({
+  email: requiredString("Email and code required"),
+  code: z.union([requiredString("Email and code required"), z.number()], { error: "Email and code required" }),
+});
 
-  if (!email || !code) {
-    return NextResponse.json({ error: "Email and code required" }, { status: 400 });
-  }
+export async function POST(req: NextRequest) {
+  const { data, response } = await parseBody(req, schema);
+  if (response) return response;
+  const { email, code } = data;
 
   const user = await db.user.findUnique({ where: { email: email.toLowerCase() } });
 

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
+import { z } from "zod";
+import { emailAddress, parseBody, requiredString } from "@/lib/parseBody";
 
 export async function GET() {
   const session = await getSession();
@@ -24,18 +26,26 @@ export async function GET() {
   });
 }
 
+const required = requiredString("Name and email are required");
+const schema = z.object({
+  name: required,
+  email: required,
+  badgeNumber: z.string().nullish(),
+  currentGrade: z.string().nullish(),
+  state: z.string().nullish(),
+  currentPassword: z.string().nullish(),
+  newPassword: z.string().nullish(),
+});
+
 export async function PATCH(req: NextRequest) {
   const session = await getSession();
   if (!session.userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await req.json();
-  const { name, email, badgeNumber, currentGrade, state, currentPassword, newPassword } = body;
-
-  if (!name || !email) {
-    return NextResponse.json({ error: "Name and email are required" }, { status: 400 });
-  }
+  const { data, response } = await parseBody(req, schema);
+  if (response) return response;
+  const { name, email, badgeNumber, currentGrade, state, currentPassword, newPassword } = data;
 
   const user = await db.user.findUnique({ where: { id: session.userId } });
   if (!user) {
@@ -44,6 +54,10 @@ export async function PATCH(req: NextRequest) {
 
   // Check if email is taken by another user
   if (email.toLowerCase() !== user.email) {
+    if (!emailAddress.safeParse(email).success) {
+      return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
+    }
+
     const existing = await db.user.findUnique({ where: { email: email.toLowerCase() } });
     if (existing) {
       return NextResponse.json({ error: "That email is already in use" }, { status: 409 });

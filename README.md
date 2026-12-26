@@ -20,7 +20,7 @@ A mobile-first web app for non-professional US Soccer referees to log matches, t
 | Database | PostgreSQL via Prisma ORM |
 | Auth | iron-session (cookie-based, 30-day sessions); email verification with a 6-digit code |
 | Email | Nodemailer over SMTP |
-| Validation | Zod 4 (report email routes) |
+| Validation | Zod 4 (auth, profile and report email routes) |
 | Styling | Tailwind CSS |
 | Passwords | bcryptjs (cost factor 12) |
 | PDF | @react-pdf/renderer |
@@ -88,7 +88,7 @@ SMTP_FROM="RefereeMatchLogger <noreply@example.com>"
 
 ## API overview
 
-All routes except the auth routes require a logged-in session (cookie). Errors return `{ "error": "..." }` with an appropriate status code.
+All routes except the auth routes require a logged-in session (cookie). Errors return `{ "error": "..." }` with an appropriate status code. The auth and profile routes validate the body with Zod, and schema failures also return per-field messages in `fields`; an unreadable body is a 400. New accounts and email changes need a well-formed address.
 
 ### Auth
 | Method | Route | Description |

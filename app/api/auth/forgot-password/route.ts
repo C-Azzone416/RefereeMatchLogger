@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { db } from "@/lib/db";
+import { z } from "zod";
+import { parseBody, requiredString } from "@/lib/parseBody";
 import { sendPasswordResetEmail } from "@/lib/email";
 
 const RESET_COOLDOWN_MS = 60 * 1000; // 60 seconds between requests
@@ -13,12 +15,12 @@ function hashToken(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
 
-export async function POST(req: NextRequest) {
-  const { email } = await req.json();
+const schema = z.object({ email: requiredString("Email required") });
 
-  if (!email) {
-    return NextResponse.json({ error: "Email required" }, { status: 400 });
-  }
+export async function POST(req: NextRequest) {
+  const { data, response } = await parseBody(req, schema);
+  if (response) return response;
+  const { email } = data;
 
   const user = await db.user.findUnique({ where: { email: email.toLowerCase() } });
 
