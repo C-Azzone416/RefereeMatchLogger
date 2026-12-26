@@ -2,13 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { z } from "zod";
-import { parseBody, requiredString } from "@/lib/parseBody";
+import { emailAddress, parseBody, requiredString } from "@/lib/parseBody";
 import { issueVerificationCode } from "@/lib/verification";
 
 const required = requiredString("Name, email, and password required");
 const schema = z.object({
   name: required,
-  email: required.pipe(z.email("Invalid email address")),
+  email: required.pipe(emailAddress),
   password: required.min(8, "Password must be at least 8 characters"),
   badgeNumber: z.string().nullish(),
   currentGrade: z.string().nullish(),

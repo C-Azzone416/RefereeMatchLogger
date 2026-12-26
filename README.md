@@ -88,7 +88,7 @@ SMTP_FROM="RefereeMatchLogger <noreply@example.com>"
 
 ## API overview
 
-All routes except the auth routes require a logged-in session (cookie). Errors return `{ "error": "..." }` with an appropriate status code. The auth and profile routes validate the body with Zod and also return per-field messages in `fields`; an unreadable body is a 400. New accounts and email changes need a well-formed address.
+All routes except the auth routes require a logged-in session (cookie). Errors return `{ "error": "..." }` with an appropriate status code. The auth and profile routes validate the body with Zod, and schema failures also return per-field messages in `fields`; an unreadable body is a 400. New accounts and email changes need a well-formed address.
 
 ### Auth
 | Method | Route | Description |

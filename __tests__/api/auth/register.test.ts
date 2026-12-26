@@ -37,6 +37,11 @@ describe("POST /api/auth/register validation", () => {
     expect(db.user.create).not.toHaveBeenCalled();
   });
 
+  it.each(["o&m@example.com", "a=b@example.com"])("accepts the valid address %s", async (email) => {
+    const res = await POST(request(JSON.stringify({ ...valid, email })));
+    expect(res.status).toBe(200);
+  });
+
   it("creates an account from a valid body", async () => {
     const res = await POST(request(JSON.stringify(valid)));
     expect(res.status).toBe(200);

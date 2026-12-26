@@ -35,5 +35,8 @@ export async function parseBody<S extends z.ZodType>(
   return { data: result.data };
 }
 
+/** The browser's rule for type="email"; zod's default refuses some valid addresses. */
+export const emailAddress = z.email({ pattern: z.regexes.html5Email, error: "Invalid email address" });
+
 /** A string that must be present and non-empty. */
 export const requiredString = (message: string) => z.string({ error: message }).min(1, message);

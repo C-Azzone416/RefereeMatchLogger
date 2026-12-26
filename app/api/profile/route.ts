@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
 import { z } from "zod";
-import { parseBody, requiredString } from "@/lib/parseBody";
+import { emailAddress, parseBody, requiredString } from "@/lib/parseBody";
 
 export async function GET() {
   const session = await getSession();
@@ -54,7 +54,7 @@ export async function PATCH(req: NextRequest) {
 
   // Check if email is taken by another user
   if (email.toLowerCase() !== user.email) {
-    if (!z.email().safeParse(email).success) {
+    if (!emailAddress.safeParse(email).success) {
       return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
     }
 
