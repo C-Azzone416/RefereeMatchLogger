@@ -1,5 +1,5 @@
 /**
- * Supplemental report types and offense-specific detail shapes.
+ * Supplemental report types, submission destinations and deadlines.
  * Used by both API routes and the UI to ensure consistent structure.
  */
 
@@ -26,7 +26,6 @@ export const INCIDENT_TYPE_LABELS: Record<IncidentType, string> = {
 };
 
 export const SUPPLEMENTAL_STATUSES = ["draft", "complete"] as const;
-export type SupplementalStatus = typeof SUPPLEMENTAL_STATUSES[number];
 
 // Submission deadlines in hours by governing body
 export const SUBMISSION_DEADLINES: Record<string, number> = {
@@ -64,106 +63,6 @@ export const OFFICIAL_ROLES = [
   "Team Manager",
   "Other Team Official",
 ] as const;
-
-// ── Detail shapes per incident type ─────────────────────────────────────────
-
-/** send_off — Violent Conduct or Serious Foul Play */
-export interface SendOffViolentDetails {
-  bodyPartUsed: string;          // "elbow", "head", "fist", "foot", etc.
-  forceDescription: string;      // "struck with elbow", "lunged at"
-  victimName?: string;
-  victimNumber?: string;
-  victimTeam?: string;           // "home" | "away" | "official" | "spectator"
-  contactLocation?: string;      // where on victim's body: "head", "face"
-  victimInjured: boolean;
-  victimReturnedToPlay?: boolean;
-  ballInPlay?: boolean;
-  directionOfPlay?: string;
-}
-
-/** send_off — DOGSO (Denying an Obvious Goal Scoring Opportunity) */
-export interface SendOffDogsoDetails {
-  dogsoType: "foul" | "handball";
-  ballPosition: string;
-  playerPosition: string;
-  goalDistance?: string;
-  defenderCount: number;          // number of defenders between player and goal (excluding keeper)
-  keeperPosition?: string;
-  directionOfPlay?: string;
-}
-
-/** send_off — Second Caution */
-export interface SendOffSecondCautionDetails {
-  firstCautionMinute: number;
-  firstCautionPeriod: string;
-  firstCautionReason: string;
-  secondCautionReason: string;
-}
-
-/** send_off — Offensive / Abusive / Insulting Language or Gestures */
-export interface SendOffLanguageDetails {
-  exactQuote: string;            // verbatim — required
-  directedAt: string;            // "referee", "opponent", "spectator"
-  witnesses?: string;
-}
-
-/** coach_dismissal */
-export interface CoachDismissalDetails {
-  exactQuote?: string;
-  behaviourDescription: string;  // what they did/said beyond the quote
-  priorWarning: boolean;         // was a warning issued before dismissal?
-  warningMinute?: number;
-  witnesses?: string;
-}
-
-/** referee_abuse */
-export interface RefereeAbuseDetails {
-  exactQuote: string;            // verbatim — required by USSF/WASRC
-  abuseType: string;             // "verbal", "physical threatening", "social media", "other"
-  directedAt: string;            // "me", "AR1", "AR2", "crew"
-  witnesses?: string;
-  reportedToAssignor: boolean;
-}
-
-/** referee_assault */
-export interface RefereeAssaultDetails {
-  physicalDescription: string;   // exactly what was done
-  exactQuote?: string;
-  perpetratorRole: string;       // "player", "coach", "spectator"
-  perpetratorName?: string;
-  witnesses?: string;
-  policeContacted: boolean;
-  policeReportNumber?: string;
-}
-
-/** serious_injury */
-export interface SeriousInjuryDetails {
-  injuredPartyRole: string;      // "player", "official"
-  injuredTeam?: string;
-  injuryDescription: string;     // factual description — no diagnosis
-  ambulanceCalled: boolean;
-  hospitalTransport: boolean;
-}
-
-/** abandonment */
-export interface AbandonmentDetails {
-  reason: string;                // "field conditions", "weather", "crowd", "team walkoff"
-  minuteAbandoned?: number;
-  scoreAtAbandonment?: string;
-  notifiedAuthorities?: string;
-}
-
-export type SupplementalDetails =
-  | SendOffViolentDetails
-  | SendOffDogsoDetails
-  | SendOffSecondCautionDetails
-  | SendOffLanguageDetails
-  | CoachDismissalDetails
-  | RefereeAbuseDetails
-  | RefereeAssaultDetails
-  | SeriousInjuryDetails
-  | AbandonmentDetails
-  | Record<string, unknown>;
 
 /**
  * Given a red card offense code, return which incident detail shape applies.

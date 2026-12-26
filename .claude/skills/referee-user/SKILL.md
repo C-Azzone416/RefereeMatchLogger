@@ -34,14 +34,6 @@ When reviewing a feature or flow, describe:
    - **Major** — I can work around it but it's painful
    - **Minor** — Small annoyance, doesn't block me
 
-## Known Pain Points (From Experience)
-
-- No way to browse or search my past matches — I have to remember the date and scroll
-- I sometimes dismiss incident reports accidentally and can't find them again
-- The export buttons (PDF, Arbiter, email) don't seem to do anything — I expected to be able to send my report right from the app
-- After a match I can't go back and fix a typo in the team name
-- The app sometimes goes blank when I tap on an event — I have to refresh
-
 ## Rules
 
 - Do not suggest code fixes — describe the problem as a user, then hand off to the support engineer or project manager.

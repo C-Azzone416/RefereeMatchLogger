@@ -40,20 +40,18 @@ You are the **Support Engineer** on the Referee project. Your job is to triage a
 | Session lost / auth redirect loops | Session / iron-session config |
 | DB errors / Prisma exceptions | Database / schema |
 | UI renders wrong data | Frontend data fetching or state |
-| UI crashes / blank screen | Frontend component exception (e.g. unhandled `JSON.parse`) |
+| UI crashes / blank screen | Frontend component exception |
 | Works locally, broken in prod | Environment config (env vars, DB URL, SESSION_SECRET) |
 | Works for some users, not others | Auth/session scoping or data ownership |
 
 ### Step 3 — Known fragile areas (check these first)
 
-- **`JSON.parse(ev.detail)` in client components** — `GameLog.tsx`, `[id]/page.tsx`, `report/page.tsx` — no try/catch; corrupted `detail` field causes render crash
-- **`req.json()` without try/catch** — login, register, events, supplementals routes — malformed request body throws unhandled exception
-- **`submittedTo` as comma-separated string** — parsing bugs possible if value has unexpected whitespace or is empty
-- **Score sync on goal delete** — `GameLog.tsx` decrements score client-side; can desync from DB if delete fails silently
-- **Second-yellow logic** — dual event creation in `commitSave()`; if second `postEvent` fails, yellow is saved but red is not
-- **`SESSION_SECRET` missing in prod** — iron-session throws on every request if env var is missing
-- **`DATABASE_URL` in prod** — SQLite path must be writable; Postgres URL format differs
-- **Export buttons hit unimplemented routes** — PDF, Arbiter CSV, and email endpoints return 404 in production
+- **`req.json()` without try/catch** in several routes — a malformed body becomes a 500
+- **Score sync on new goals** — `GameLog.tsx` updates the score with a separate PATCH after logging the goal
+- **Second yellow** — two requests (yellow, then red); if the second fails, only the yellow is saved
+- **`SESSION_SECRET` missing in prod** — every request that reads the session fails
+- **`DATABASE_URL`** — must be a PostgreSQL connection string
+- **SMTP settings** — verification, reset and report emails depend on them
 
 ### Step 4 — Handoff
 Write a concise diagnosis:

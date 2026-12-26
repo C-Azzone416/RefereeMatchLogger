@@ -27,7 +27,7 @@ A mobile-first web app for non-professional US Soccer referees to log matches, t
 
 ## Getting started
 
-**Prerequisites:** Node.js 20.9.0 or later (Next.js 16 requirement), npm, and a reachable PostgreSQL database.
+**Prerequisites:** Node.js 20.12.0 or later, npm, and a reachable PostgreSQL database.
 
 ```bash
 # Install dependencies
@@ -63,7 +63,7 @@ Other scripts from `package.json`:
 
 ## Environment variables
 
-Create a `.env` file in the project root. Prisma CLI commands read `.env` and do not load `.env.local`. Next.js also reads `.env`, so one file works for both. The repo does not include an example file.
+Create a `.env` file in the project root. Prisma CLI commands read `.env` (loaded by `prisma.config.ts`) and do not load `.env.local`. Next.js also reads `.env`, so one file works for both. The repo does not include an example file.
 
 ```env
 # PostgreSQL connection string (required)
@@ -94,9 +94,9 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 | Method | Route | Description |
 |---|---|---|
 | POST | `/api/auth/register` | Create account and send a verification code |
-| POST | `/api/auth/verify-email` | Verify email with the 6-digit code (3 attempts per code; a new code is issued at most once a minute, including by registering again) |
-| POST | `/api/auth/resend-verification` | Send a new verification code |
-| POST | `/api/auth/login` | Log in (email must be verified) |
+| POST | `/api/auth/verify-email` | Verify email with the 6-digit code and start a session (3 attempts per code; a new code is issued at most once a minute, including by registering again; errors may carry `tooManyAttempts` or `expired`) |
+| POST | `/api/auth/resend-verification` | Send a new verification code (200 even for an unknown address; 429 during the cooldown) |
+| POST | `/api/auth/login` | Log in (email must be verified; otherwise 403 with `emailVerified: false`) |
 | POST | `/api/auth/logout` | Log out |
 | POST | `/api/auth/forgot-password` | Send a password-reset link |
 | POST | `/api/auth/reset-password` | Set a new password using a reset token |
@@ -121,7 +121,7 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 |---|---|---|
 | GET | `/api/matches/[id]/export/pdf` | Download the match report as a PDF |
 | GET | `/api/matches/[id]/export/arbiter` | Download the match as an arbiter CSV |
-| POST | `/api/matches/[id]/export/email` | Email the match report |
+| POST | `/api/matches/[id]/export/email` | Email the match report to `{ "to": "<address>" }` |
 
 ### Events
 | Method | Route | Description |
@@ -137,7 +137,7 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 | GET | `/api/matches/[id]/supplementals/[reportId]` | Get a single report with its computed `deadline` |
 | PATCH | `/api/matches/[id]/supplementals/[reportId]` | Update the report: narrative, status, submission destinations, structured details |
 | DELETE | `/api/matches/[id]/supplementals/[reportId]` | Delete a report |
-| POST | `/api/matches/[id]/supplementals/[reportId]/export/email` | Email the supplemental report |
+| POST | `/api/matches/[id]/supplementals/[reportId]/export/email` | Email the supplemental report to `{ "to": "<address>" }` |
 
 ## Data model: key fields
 
@@ -172,6 +172,7 @@ Submission destinations and deadlines are defined in `lib/supplementalTypes.ts`.
 
 ## Development notes
 
+- `*.tsbuildinfo` is TypeScript's local build cache and is not tracked.
 - Period, event and card-reason labels shared by screens, reports and emails live in `lib/matchUi.ts`; referee grades and US states are in `lib/profileOptions.ts`.
 - Security headers (CSP, frame, content-type, referrer and permissions policies, plus HSTS in production) are set in `next.config.ts`. A new external script, font, image or API host must be added to the CSP there.
 - Tests: `npm test` runs the Vitest suite in `__tests__/`. It mocks the database, so no PostgreSQL is needed. Vitest needs Node 20.19+ or 22.12+.
