@@ -1,8 +1,49 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
-import { Prisma } from "@prisma/client";
+import { Prisma, type GameEvent, type SupplementalReport } from "@prisma/client";
 import { offenseCodeToDetailType } from "@/lib/supplementalTypes";
+
+// The draft that POST creates for a red card, built from the event alone.
+function draftFromEvent(event: GameEvent) {
+  const reason = (event.detail as { reason?: string } | null)?.reason;
+
+  return {
+    incidentType: "send_off",
+    team: event.team,
+    playerName: event.playerName,
+    playerNumber: event.playerNumber,
+    minute: event.minute,
+    stoppageTime: event.stoppageTime,
+    period: event.period,
+    offenseCode: reason || null,
+    // Pre-populate second caution details if applicable
+    details:
+      reason === "Second caution"
+        ? { secondCautionReason: reason }
+        : reason
+          ? { detailType: offenseCodeToDetailType(reason) }
+          : null,
+  };
+}
+
+// True only if every value is still what POST wrote, so deleting loses nothing.
+function isUntouchedDraft(report: SupplementalReport, event: GameEvent): boolean {
+  const { details, ...columns } = draftFromEvent(event);
+
+  return (
+    report.status === "draft" &&
+    Object.entries(columns).every(
+      ([key, value]) => report[key as keyof typeof columns] === value
+    ) &&
+    JSON.stringify(report.details) === JSON.stringify(details) &&
+    !report.officialName &&
+    !report.officialRole &&
+    !report.fieldLocation &&
+    !report.narrative &&
+    !report.submittedTo
+  );
+}
 
 export async function POST(
   req: NextRequest,
@@ -49,28 +90,15 @@ export async function POST(
     // Auto-create a draft supplemental report for every red card
     let supplemental = null;
     if (eventType === "red_card") {
-      const offenseCode = parsedDetail?.reason as string | undefined;
-      const isSecondCaution = parsedDetail?.reason === "Second caution";
+      const draft = draftFromEvent(event);
 
       supplemental = await db.supplementalReport.create({
         data: {
+          ...draft,
+          details: draft.details ?? Prisma.DbNull,
           matchId: id,
           gameEventId: event.id,
-          incidentType: "send_off",
-          team,
-          playerName: playerName || null,
-          playerNumber: playerNumber || null,
-          minute: Number(minute),
-          stoppageTime: stoppageTime ? Number(stoppageTime) : null,
-          period,
-          offenseCode: offenseCode || null,
           status: "draft",
-          // Pre-populate second caution details if applicable
-          details: isSecondCaution
-            ? { secondCautionReason: offenseCode }
-            : offenseCode
-            ? { detailType: offenseCodeToDetailType(offenseCode) }
-            : Prisma.DbNull,
         },
       });
     }
@@ -112,7 +140,16 @@ export async function DELETE(
     // The stored score is kept alongside the events, so removing a goal has to
     // take it off the score too. An own goal counts for the other team.
     await db.$transaction(async (tx) => {
-      // Cascade in schema handles deleting linked supplemental report
+      // The schema only clears a report's link when its event is deleted
+      // (onDelete: SetNull), so an auto-created draft would be left behind.
+      // Keep any report the referee has written in.
+      const report = await tx.supplementalReport.findUnique({
+        where: { gameEventId: eventId },
+      });
+      if (report && isUntouchedDraft(report, event)) {
+        await tx.supplementalReport.delete({ where: { id: report.id } });
+      }
+
       await tx.gameEvent.delete({ where: { id: eventId } });
 
       if (event.eventType !== "goal") return;
