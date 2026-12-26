@@ -169,6 +169,8 @@ Submission destinations and deadlines are defined in `lib/supplementalTypes.ts`.
 
 ## Development notes
 
+- Tests: `npm test` runs the Vitest suite in `__tests__/`. It mocks the database, so no PostgreSQL is needed. Vitest needs Node 20.19+ or 22.12+.
+- CI: every pull request runs lint, type check and tests (`.github/workflows/ci.yml`).
 - Linting: `npm run lint` runs ESLint with the Next.js rules (`eslint.config.mjs`). Type checking: `npx tsc --noEmit`.
 
 ## Contributing

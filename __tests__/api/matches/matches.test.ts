@@ -242,8 +242,8 @@ describe("GET /api/matches", () => {
     vi.mocked(db.match.findMany).mockResolvedValue([]);
 
     await GET(getRequest());
-    const whereClause = vi.mocked(db.match.findMany).mock.calls[0][0].where;
-    expect(whereClause.userId).toBe(SESSION_USER_ID);
+    const whereClause = vi.mocked(db.match.findMany).mock.calls[0][0]!.where;
+    expect(whereClause!.userId).toBe(SESSION_USER_ID);
   });
 
   it("returns 500 when db throws", async () => {

@@ -11,10 +11,12 @@ vi.mock("@/lib/session", () => ({
   getSession: mockGetSession,
 }));
 
-vi.mock("@/lib/db", () => ({
-  db: {
+vi.mock("@/lib/db", () => {
+  const db = {
+    $transaction: vi.fn(async (run: (tx: unknown) => unknown) => run(db)),
     match: {
       findFirst: vi.fn(),
+      updateMany: vi.fn(),
     },
     gameEvent: {
       create: vi.fn(),
@@ -23,9 +25,12 @@ vi.mock("@/lib/db", () => ({
     },
     supplementalReport: {
       create: vi.fn(),
+      findUnique: vi.fn(),
+      delete: vi.fn(),
     },
-  },
-}));
+  };
+  return { db };
+});
 
 // Stub out Prisma.DbNull
 vi.mock("@prisma/client", async (importOriginal) => {
@@ -218,5 +223,79 @@ describe("DELETE /api/matches/[id]/events", () => {
     const body = await res.json();
     expect(body.ok).toBe(true);
     expect(db.gameEvent.delete).toHaveBeenCalledWith({ where: { id: "ev-1" } });
+  });
+
+  const storedEvent = {
+    id: "ev-1",
+    matchId: MATCH_ID,
+    team: "home",
+    period: "1",
+    minute: 23,
+    stoppageTime: null,
+    playerName: "Alice",
+    playerNumber: "9",
+  };
+
+  async function deleteStoredEvent(eventType: string, detail: object | null) {
+    authSession();
+    vi.mocked(db.match.updateMany).mockClear();
+    vi.mocked(db.supplementalReport.delete).mockClear();
+    vi.mocked(db.gameEvent.findFirst).mockResolvedValue({ ...storedEvent, eventType, detail } as any);
+    const res = await DELETE(deleteRequest({ eventId: "ev-1" }), { params });
+    expect(res.status).toBe(200);
+  }
+
+  it("rejects a request without an eventId", async () => {
+    authSession();
+    const res = await DELETE(deleteRequest({}), { params });
+    expect(res.status).toBe(400);
+    expect(db.gameEvent.delete).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ ownGoal: false }, "homeScore"],
+    [{ ownGoal: true }, "awayScore"],
+  ])("takes a deleted goal %o off %s", async (detail, field) => {
+    await deleteStoredEvent("goal", detail);
+    expect(db.match.updateMany).toHaveBeenCalledWith({
+      where: { id: MATCH_ID, [field]: { gt: 0 } },
+      data: { [field]: { decrement: 1 } },
+    });
+  });
+
+  const autoDraft = {
+    id: "rep-1",
+    status: "draft",
+    incidentType: "send_off",
+    team: "home",
+    playerName: "Alice",
+    playerNumber: "9",
+    minute: 23,
+    stoppageTime: null,
+    period: "1",
+    offenseCode: "Violent conduct",
+    details: { detailType: "violent" },
+    officialName: null,
+    officialRole: null,
+    fieldLocation: null,
+    narrative: null,
+    submittedTo: null,
+  };
+
+  it("deletes an untouched draft report along with its event", async () => {
+    vi.mocked(db.supplementalReport.findUnique).mockResolvedValue(autoDraft as any);
+    await deleteStoredEvent("red_card", { reason: "Violent conduct" });
+    expect(db.supplementalReport.delete).toHaveBeenCalledWith({ where: { id: "rep-1" } });
+  });
+
+  it.each([
+    { narrative: "What happened" },
+    { playerNumber: "10" },
+    { details: { detailType: "violent", bodyPartUsed: "elbow" } },
+    { status: "complete" },
+  ])("keeps a report the referee changed: %o", async (change) => {
+    vi.mocked(db.supplementalReport.findUnique).mockResolvedValue({ ...autoDraft, ...change } as any);
+    await deleteStoredEvent("red_card", { reason: "Violent conduct" });
+    expect(db.supplementalReport.delete).not.toHaveBeenCalled();
   });
 });
