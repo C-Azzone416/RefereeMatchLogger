@@ -9,6 +9,7 @@ A mobile-first web app for non-professional US Soccer referees to log matches, t
 - **Supplemental reports**: a draft is auto-created for every red card, and "File supplemental" in the game log opens it. Reports can also be created manually for other incident types: send-off, coach/team official dismissal, referee abuse or assault, serious injury, match abandonment, and other. Each report can be filed to WYS, WPL, WASA, USSF, email, or other destinations, and shows a deadline based on the destination.
 - **Match history**: filterable list, defaulting to matches from the last 30 days. Filter by role, age group, or competition level, or search by team, coach, venue, or competition name.
 - **Profile**: stores name, email, badge number, referee grade, and state association. Password can be changed here.
+- **Installable**: a web app manifest (`public/manifest.json`, icons in `public/icons/`) lets you add the app to a phone's home screen. There is no offline support.
 
 ## Tech stack
 
