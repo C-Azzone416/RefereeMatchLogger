@@ -292,9 +292,14 @@ describe("DELETE /api/matches/[id]/events", () => {
     vi.mocked(db.supplementalReport.findUnique).mockResolvedValue({
       ...autoDraft,
       offenseCode: "Second caution",
-      details: { secondCautionReason: "Second caution" },
+      // Key order as Postgres would return it, not as it was written
+      details: { secondCautionReason: "Dissent", firstCautionMinute: 10 },
     } as any);
-    await deleteStoredEvent("red_card", { reason: "Second caution" });
+    await deleteStoredEvent("red_card", {
+      reason: "Second caution",
+      firstCautionMinute: 10,
+      secondCautionReason: "Dissent",
+    });
     expect(db.supplementalReport.delete).toHaveBeenCalled();
   });
 

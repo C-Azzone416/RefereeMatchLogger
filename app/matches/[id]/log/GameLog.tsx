@@ -212,7 +212,16 @@ export default function GameLog({ match }: { match: Match }) {
         const redCard = await postEvent(match.id, {
           ...basePayload,
           eventType: "red_card",
-          detail: { reason: "Second caution" },
+          // Carried into the draft supplemental report
+          detail: {
+            reason: "Second caution",
+            ...(detail.reason ? { secondCautionReason: detail.reason } : {}),
+            ...(existingYellow && {
+              firstCautionMinute: existingYellow.minute,
+              firstCautionPeriod: existingYellow.period,
+              ...(existingYellow.detail?.reason && { firstCautionReason: existingYellow.detail.reason }),
+            }),
+          },
         });
         if (redCard) setEvents((prev) => [...prev, redCard]);
       }
@@ -428,6 +437,13 @@ export default function GameLog({ match }: { match: Match }) {
                     </div>
                   </div>
                 </div>
+
+                {!existingYellow && (
+                  <div role="alert" className="bg-red-50 border border-red-300 rounded-lg px-3 py-2 text-sm text-red-800">
+                    <span className="font-semibold">No first yellow on record for this player.</span>{" "}
+                    Check the team and number before confirming this is a second caution.
+                  </div>
+                )}
 
                 {/* Prior yellow reference */}
                 {existingYellow && (
