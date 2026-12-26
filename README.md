@@ -124,7 +124,7 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 | Method | Route | Description |
 |---|---|---|
 | POST | `/api/matches/[id]/events` | Log an event. A `red_card` event also auto-creates a draft supplemental report. Returns the event fields plus `supplemental` (or `null`) |
-| DELETE | `/api/matches/[id]/events` | Delete an event by `eventId` in the body. Deleting a goal also takes it off the stored score. A linked supplemental report is kept, with its link to the event cleared |
+| DELETE | `/api/matches/[id]/events` | Delete an event by `eventId` in the body. Deleting a goal also takes it off the stored score. An untouched draft supplemental report for that event is deleted with it; a report that has been written in or completed is kept, with its link to the event cleared |
 
 ### Supplemental reports
 | Method | Route | Description |
