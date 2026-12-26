@@ -1,20 +1,47 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
-import { Prisma, type SupplementalReport } from "@prisma/client";
+import { Prisma, type GameEvent, type SupplementalReport } from "@prisma/client";
 import { offenseCodeToDetailType } from "@/lib/supplementalTypes";
 
-// Detail keys that POST fills in by itself when it creates a draft.
-const AUTO_DETAIL_KEYS = ["detailType", "secondCautionReason"];
+// The draft that POST creates for a red card, built from the event alone.
+function draftFromEvent(event: GameEvent) {
+  const reason = (event.detail as { reason?: string } | null)?.reason;
 
-function isUntouchedDraft(report: SupplementalReport): boolean {
+  return {
+    incidentType: "send_off",
+    team: event.team,
+    playerName: event.playerName,
+    playerNumber: event.playerNumber,
+    minute: event.minute,
+    stoppageTime: event.stoppageTime,
+    period: event.period,
+    offenseCode: reason || null,
+    // Pre-populate second caution details if applicable
+    details:
+      reason === "Second caution"
+        ? { secondCautionReason: reason }
+        : reason
+          ? { detailType: offenseCodeToDetailType(reason) }
+          : null,
+  };
+}
+
+// True only if every value is still what POST wrote, so deleting loses nothing.
+function isUntouchedDraft(report: SupplementalReport, event: GameEvent): boolean {
+  const { details, ...columns } = draftFromEvent(event);
+
   return (
     report.status === "draft" &&
-    !report.narrative &&
-    !report.fieldLocation &&
-    !report.submittedTo &&
+    Object.entries(columns).every(
+      ([key, value]) => report[key as keyof typeof columns] === value
+    ) &&
+    JSON.stringify(report.details) === JSON.stringify(details) &&
     !report.officialName &&
-    Object.keys(report.details ?? {}).every((key) => AUTO_DETAIL_KEYS.includes(key))
+    !report.officialRole &&
+    !report.fieldLocation &&
+    !report.narrative &&
+    !report.submittedTo
   );
 }
 
@@ -63,28 +90,15 @@ export async function POST(
     // Auto-create a draft supplemental report for every red card
     let supplemental = null;
     if (eventType === "red_card") {
-      const offenseCode = parsedDetail?.reason as string | undefined;
-      const isSecondCaution = parsedDetail?.reason === "Second caution";
+      const draft = draftFromEvent(event);
 
       supplemental = await db.supplementalReport.create({
         data: {
+          ...draft,
+          details: draft.details ?? Prisma.DbNull,
           matchId: id,
           gameEventId: event.id,
-          incidentType: "send_off",
-          team,
-          playerName: playerName || null,
-          playerNumber: playerNumber || null,
-          minute: Number(minute),
-          stoppageTime: stoppageTime ? Number(stoppageTime) : null,
-          period,
-          offenseCode: offenseCode || null,
           status: "draft",
-          // Pre-populate second caution details if applicable
-          details: isSecondCaution
-            ? { secondCautionReason: offenseCode }
-            : offenseCode
-            ? { detailType: offenseCodeToDetailType(offenseCode) }
-            : Prisma.DbNull,
         },
       });
     }
@@ -132,7 +146,7 @@ export async function DELETE(
       const report = await tx.supplementalReport.findUnique({
         where: { gameEventId: eventId },
       });
-      if (report && isUntouchedDraft(report)) {
+      if (report && isUntouchedDraft(report, event)) {
         await tx.supplementalReport.delete({ where: { id: report.id } });
       }
 
