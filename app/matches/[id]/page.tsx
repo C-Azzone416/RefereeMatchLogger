@@ -5,18 +5,7 @@ import { db } from "@/lib/db";
 import { format } from "date-fns";
 import { JERSEY_COLOR_MAP } from "@/lib/jerseyColors";
 import MatchReportActions from "./MatchReportActions";
-
-const PERIOD_LABELS: Record<string, string> = {
-  "1": "1st Half", "2": "2nd Half", "et1": "ET 1st", "et2": "ET 2nd", "penalties": "Penalties",
-};
-
-const EVENT_EMOJI: Record<string, string> = {
-  goal: "⚽", yellow_card: "🟨", red_card: "🟥", substitution: "🔄", injury: "🏥", note: "📝",
-};
-
-function minuteLabel(e: { minute: number; stoppageTime: number | null }) {
-  return e.stoppageTime ? `${e.minute}+${e.stoppageTime}'` : `${e.minute}'`;
-}
+import { EVENT_EMOJI, PERIODS, PERIOD_SHORT_LABELS as PERIOD_LABELS, minuteLabel } from "@/lib/matchUi";
 
 function JerseySwatch({ color, team }: { color: string | null; team: string }) {
   if (!color) return <span className="text-gray-400 text-xs">Not recorded</span>;
@@ -53,10 +42,8 @@ export default async function MatchDetailPage({
 
   if (!match) redirect("/dashboard");
 
-  const PERIODS = match.overtimePossible
-    ? ["1", "2", "et1", "et2", "penalties"]
-    : ["1", "2"];
-  const eventsByPeriod = PERIODS.map((p) => ({
+  const periods = match.overtimePossible ? PERIODS : PERIODS.slice(0, 2);
+  const eventsByPeriod = periods.map((p) => ({
     period: p,
     events: match.events.filter((e) => e.period === p),
   })).filter((g) => g.events.length > 0);
