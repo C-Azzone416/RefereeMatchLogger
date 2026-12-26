@@ -149,11 +149,14 @@ export default function GameLog({ match }: { match: Match }) {
   // Auto-check "second yellow" when a prior caution is detected; uncheck when cleared.
   // Adjusted during render, and only when the detected caution changes, so the
   // referee can still untick the box.
-  const priorYellowId = existingYellow?.id ?? null;
-  const [seenYellowId, setSeenYellowId] = useState<string | null>(null);
-  if (selectedType === "yellow_card" && priorYellowId !== seenYellowId) {
-    setSeenYellowId(priorYellowId);
-    setDetail((d) => ({ ...d, secondYellow: priorYellowId !== null }));
+  // null = nothing to look up yet, "" = looked up and none found.
+  const yellowKey = existingYellow === null ? null : existingYellow?.id ?? "";
+  const [seenYellowKey, setSeenYellowKey] = useState<string | null>(null);
+  if (selectedType === "yellow_card" && yellowKey !== seenYellowKey) {
+    setSeenYellowKey(yellowKey);
+    setDetail((d) =>
+      !!d.secondYellow === !!existingYellow ? d : { ...d, secondYellow: !!existingYellow }
+    );
   }
 
   function openForm(type: string) {
