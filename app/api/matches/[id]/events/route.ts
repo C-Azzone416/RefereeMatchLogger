@@ -1,8 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
-import { Prisma } from "@prisma/client";
+import { Prisma, type SupplementalReport } from "@prisma/client";
 import { offenseCodeToDetailType } from "@/lib/supplementalTypes";
+
+// Detail keys that POST fills in by itself when it creates a draft.
+const AUTO_DETAIL_KEYS = ["detailType", "secondCautionReason"];
+
+function isUntouchedDraft(report: SupplementalReport): boolean {
+  return (
+    report.status === "draft" &&
+    !report.narrative &&
+    !report.fieldLocation &&
+    !report.submittedTo &&
+    !report.officialName &&
+    Object.keys(report.details ?? {}).every((key) => AUTO_DETAIL_KEYS.includes(key))
+  );
+}
 
 export async function POST(
   req: NextRequest,
@@ -112,7 +126,16 @@ export async function DELETE(
     // The stored score is kept alongside the events, so removing a goal has to
     // take it off the score too. An own goal counts for the other team.
     await db.$transaction(async (tx) => {
-      // Cascade in schema handles deleting linked supplemental report
+      // The schema only clears a report's link when its event is deleted
+      // (onDelete: SetNull), so an auto-created draft would be left behind.
+      // Keep any report the referee has written in.
+      const report = await tx.supplementalReport.findUnique({
+        where: { gameEventId: eventId },
+      });
+      if (report && isUntouchedDraft(report)) {
+        await tx.supplementalReport.delete({ where: { id: report.id } });
+      }
+
       await tx.gameEvent.delete({ where: { id: eventId } });
 
       if (event.eventType !== "goal") return;
