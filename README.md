@@ -27,7 +27,7 @@ A mobile-first web app for non-professional US Soccer referees to log matches, t
 
 ## Getting started
 
-**Prerequisites:** Node.js 20.9.0 or later (Next.js 16 requirement), npm, and a reachable PostgreSQL database.
+**Prerequisites:** Node.js 20.12.0 or later, npm, and a reachable PostgreSQL database.
 
 ```bash
 # Install dependencies
@@ -63,7 +63,7 @@ Other scripts from `package.json`:
 
 ## Environment variables
 
-Create a `.env` file in the project root. Prisma CLI commands read `.env` and do not load `.env.local`. Next.js also reads `.env`, so one file works for both. The repo does not include an example file.
+Create a `.env` file in the project root. Prisma CLI commands read `.env` (loaded by `prisma.config.ts`) and do not load `.env.local`. Next.js also reads `.env`, so one file works for both. The repo does not include an example file.
 
 ```env
 # PostgreSQL connection string (required)
