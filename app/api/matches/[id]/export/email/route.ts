@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
+import { parseBody } from "@/lib/parseBody";
 import { sendMatchReportEmail } from "@/lib/email";
 
 const schema = z.object({
@@ -16,12 +17,9 @@ export async function POST(
     const session = await getSession();
     if (!session.userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const body = await req.json();
-    const parsed = schema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
-    }
-    const { to } = parsed.data;
+    const { data, response } = await parseBody(req, schema);
+    if (response) return response;
+    const { to } = data;
 
     const { id } = await params;
     const [match, user] = await Promise.all([

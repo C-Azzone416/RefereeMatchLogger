@@ -346,3 +346,14 @@ describe("DELETE /api/matches/[id]/events", () => {
     expect(db.supplementalReport.delete).not.toHaveBeenCalled();
   });
 });
+
+describe("unreadable request bodies", () => {
+  it.each([["POST", POST], ["DELETE", DELETE]])("answers %s with a 400", async (method, handler) => {
+    authSession();
+    vi.mocked(db.match.findFirst).mockResolvedValue({ id: MATCH_ID } as any);
+    const req = new NextRequest(`http://localhost/api/matches/${MATCH_ID}/events`, { method, body: "{not json" });
+    const res = await handler(req, { params });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("Invalid request body");
+  });
+});

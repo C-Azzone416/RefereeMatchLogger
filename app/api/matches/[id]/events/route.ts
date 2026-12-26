@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
+import { jsonObject, parseBody } from "@/lib/parseBody";
 import { Prisma, type GameEvent, type SupplementalReport } from "@prisma/client";
 import { offenseCodeToDetailType } from "@/lib/supplementalTypes";
 import { isDeepStrictEqual } from "util";
@@ -85,7 +86,8 @@ export async function POST(
       return NextResponse.json({ error: "Match not found" }, { status: 404 });
     }
 
-    const body = await req.json();
+    const { data: body, response } = await parseBody(req, jsonObject);
+    if (response) return response;
     const { eventType, period, minute, stoppageTime, team, playerName, playerNumber, detail } = body;
 
     if (!eventType || !period || minute === undefined || !team) {
@@ -144,7 +146,9 @@ export async function DELETE(
     }
 
     const { id } = await params;
-    const { eventId } = await req.json();
+    const { data: body, response } = await parseBody(req, jsonObject);
+    if (response) return response;
+    const { eventId } = body;
     // Prisma drops an undefined filter, which would match any event in the match.
     if (!eventId) {
       return NextResponse.json({ error: "Missing eventId" }, { status: 400 });
