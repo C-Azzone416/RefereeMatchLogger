@@ -181,6 +181,24 @@ describe("POST /api/matches/[id]/events", () => {
     expect(body.supplemental).toEqual({ id: "supp-1" });
   });
 
+  it("fills both cautions into a second-caution draft", async () => {
+    authSession();
+    vi.mocked(db.match.findFirst).mockResolvedValue({ id: MATCH_ID } as any);
+    const cautions = {
+      firstCautionMinute: 10,
+      firstCautionPeriod: "1",
+      firstCautionReason: "Dissent",
+      secondCautionReason: "Delaying restart",
+    };
+    const detail = { reason: "Second caution", ...cautions };
+    vi.mocked(db.gameEvent.create).mockResolvedValue({ ...createdEvent, eventType: "red_card", detail } as any);
+    vi.mocked(db.supplementalReport.create).mockResolvedValue({ id: "supp-1" } as any);
+
+    await POST(postRequest({ ...validEvent, eventType: "red_card", detail }), { params });
+
+    expect(vi.mocked(db.supplementalReport.create).mock.calls[0][0].data.details).toEqual(cautions);
+  });
+
   it("returns supplemental: null for non-red-card events", async () => {
     authSession();
     vi.mocked(db.match.findFirst).mockResolvedValue({ id: MATCH_ID } as any);
@@ -300,6 +318,16 @@ describe("DELETE /api/matches/[id]/events", () => {
       firstCautionMinute: 10,
       secondCautionReason: "Dissent",
     });
+    expect(db.supplementalReport.delete).toHaveBeenCalled();
+  });
+
+  it("deletes an untouched second-caution draft written before cautions were carried over", async () => {
+    vi.mocked(db.supplementalReport.findUnique).mockResolvedValue({
+      ...autoDraft,
+      offenseCode: "Second caution",
+      details: { secondCautionReason: "Second caution" },
+    } as any);
+    await deleteStoredEvent("red_card", { reason: "Second caution" });
     expect(db.supplementalReport.delete).toHaveBeenCalled();
   });
 

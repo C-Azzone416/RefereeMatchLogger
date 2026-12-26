@@ -205,7 +205,8 @@ export default function GameLog({ match }: { match: Match }) {
     });
 
     if (event) {
-      setEvents((prev) => [...prev, event]);
+      // Added to the list together, so the confirm step never sees this yellow as a prior one
+      const logged = [event];
 
       // Second yellow → also create red card
       if (selectedType === "yellow_card" && detail.secondYellow) {
@@ -222,9 +223,10 @@ export default function GameLog({ match }: { match: Match }) {
               ...(existingYellow.detail?.reason && { firstCautionReason: existingYellow.detail.reason }),
             }),
           },
-        });
-        if (redCard) setEvents((prev) => [...prev, redCard]);
+        }).catch(() => null);
+        if (redCard) logged.push(redCard);
       }
+      setEvents((prev) => [...prev, ...logged]);
 
       // Update score for goals
       if (selectedType === "goal") {

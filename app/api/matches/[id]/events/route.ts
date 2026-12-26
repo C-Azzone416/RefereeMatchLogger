@@ -39,6 +39,14 @@ function draftFromEvent(event: GameEvent) {
   };
 }
 
+// Red cards logged before the cautions were carried in the event got this draft.
+function isLegacySecondCaution(report: SupplementalReport, event: GameEvent): boolean {
+  return (
+    isDeepStrictEqual(event.detail, { reason: "Second caution" }) &&
+    isDeepStrictEqual(report.details, { secondCautionReason: "Second caution" })
+  );
+}
+
 // True only if every value is still what POST wrote, so deleting loses nothing.
 function isUntouchedDraft(report: SupplementalReport, event: GameEvent): boolean {
   const { details, ...columns } = draftFromEvent(event);
@@ -49,7 +57,7 @@ function isUntouchedDraft(report: SupplementalReport, event: GameEvent): boolean
       ([key, value]) => report[key as keyof typeof columns] === value
     ) &&
     // Postgres reorders JSON keys, so compare by value
-    isDeepStrictEqual(report.details, details) &&
+    (isDeepStrictEqual(report.details, details) || isLegacySecondCaution(report, event)) &&
     !report.officialName &&
     !report.officialRole &&
     !report.fieldLocation &&
