@@ -267,7 +267,7 @@ export default function GameLog({ match }: { match: Match }) {
     .filter(Boolean).join(" ") || "Unknown player";
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-32">
+    <div className="min-h-screen bg-gray-50 pb-64">
       {/* Header */}
       <header className="bg-brand-800 text-white px-4 pt-4 pb-8 pitch-bg">
         <div className="flex items-center gap-3 mb-5">
