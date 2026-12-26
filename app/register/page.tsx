@@ -100,14 +100,14 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center px-6 py-12 bg-brand-800 pitch-bg pitch-lines">
+    <div className="min-h-screen flex flex-col justify-center px-6 py-12 md:py-6 bg-brand-800 pitch-bg pitch-lines">
       <div className="mb-8 text-center">
         <div className="text-5xl mb-3">⚽</div>
         <h1 className="text-3xl font-black text-white tracking-tight">Create Account</h1>
         <p className="text-brand-100 text-sm mt-1">Start tracking your matches</p>
       </div>
 
-      <div className="card max-w-sm mx-auto w-full shadow-2xl">
+      <div className={`card max-w-sm mx-auto w-full shadow-2xl ${pendingEmail ? "" : "md:max-w-2xl"}`}>
         {pendingEmail ? (
           <VerifyEmail
             email={pendingEmail}
@@ -115,7 +115,7 @@ export default function RegisterPage() {
           />
         ) : (
         <>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="grid gap-4 md:grid-cols-2">
           <div>
             <label className="label">Full Name</label>
             <input className="input" value={form.name} onChange={(e) => set("name", e.target.value)} required />
@@ -206,12 +206,12 @@ export default function RegisterPage() {
           </div>
 
           {error && (
-            <div className="rounded-lg bg-red-50 border border-red-300 px-3 py-2.5 text-sm text-red-700 font-medium">
+            <div className="md:col-span-2 rounded-lg bg-red-50 border border-red-300 px-3 py-2.5 text-sm text-red-700 font-medium">
               {error}
             </div>
           )}
 
-          <button type="submit" className="btn-primary w-full" disabled={loading}>
+          <button type="submit" className="btn-primary w-full md:col-span-2" disabled={loading}>
             {loading ? "Creating account..." : "Create account"}
           </button>
         </form>
