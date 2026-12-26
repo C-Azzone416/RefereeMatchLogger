@@ -5,20 +5,7 @@ import { db } from "@/lib/db";
 import { format } from "date-fns";
 import { JERSEY_COLOR_MAP } from "@/lib/jerseyColors";
 import PrintButton from "./PrintButton";
-
-const PERIOD_LABELS: Record<string, string> = {
-  "1": "First Half",
-  "2": "Second Half",
-  "et1": "Extra Time – First Half",
-  "et2": "Extra Time – Second Half",
-  "penalties": "Penalty Shootout",
-};
-
-const ALL_PERIODS = ["1", "2", "et1", "et2", "penalties"];
-
-function minuteLabel(e: { minute: number; stoppageTime: number | null }) {
-  return e.stoppageTime ? `${e.minute}+${e.stoppageTime}'` : `${e.minute}'`;
-}
+import { PERIODS as ALL_PERIODS, PERIOD_LABELS, minuteLabel } from "@/lib/matchUi";
 
 function JerseyBadge({ color }: { color: string | null }) {
   if (!color) return <span className="text-gray-400 italic">Not recorded</span>;

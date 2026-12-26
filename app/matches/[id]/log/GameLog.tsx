@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { PERIODS, PERIOD_SHORT_LABELS, RED_REASONS, minuteLabel } from "@/lib/matchUi";
+
+// The period tabs are narrow, so penalties is abbreviated here
+const PERIOD_LABELS: Record<string, string> = { ...PERIOD_SHORT_LABELS, penalties: "Pens" };
 
 type GameEvent = {
   id: string;
@@ -41,11 +45,6 @@ const EVENT_TYPES = [
   { type: "note",         label: "Note",   emoji: "📝", color: "bg-gray-500"   },
 ];
 
-const PERIODS = ["1", "2", "et1", "et2", "penalties"];
-const PERIOD_LABELS: Record<string, string> = {
-  "1": "1st Half", "2": "2nd Half", "et1": "ET 1st", "et2": "ET 2nd", "penalties": "Pens",
-};
-
 const YELLOW_REASONS = [
   "Unsporting behavior",
   "Dissent",
@@ -55,21 +54,6 @@ const YELLOW_REASONS = [
   "Entering/leaving field without permission",
   "Other",
 ];
-
-const RED_REASONS = [
-  "Serious foul play",
-  "Violent conduct",
-  "Spitting",
-  "DOGSO - foul",
-  "DOGSO - handball",
-  "Offensive/abusive/insulting language",
-  "Second caution",
-  "Other",
-];
-
-function minuteLabel(e: { minute: number; stoppageTime: number | null }) {
-  return e.stoppageTime ? `${e.minute}+${e.stoppageTime}'` : `${e.minute}'`;
-}
 
 function eventSummary(e: GameEvent, homeTeam: string, awayTeam: string) {
   const team = e.team === "home" ? homeTeam : awayTeam;
