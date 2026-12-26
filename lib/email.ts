@@ -2,6 +2,7 @@ import nodemailer from "nodemailer";
 import type { Match, GameEvent, SupplementalReport } from "@prisma/client";
 import { format } from "date-fns";
 import { INCIDENT_TYPE_LABELS, type IncidentType } from "@/lib/supplementalTypes";
+import { EVENT_EMOJI as EVENT_ICONS, PERIODS, PERIOD_LABELS, minuteLabel } from "@/lib/matchUi";
 
 type MatchWithEvents = Match & { events: GameEvent[] };
 type ReportUser = { name: string; badgeNumber: string | null; currentGrade: string | null; state: string | null };
@@ -26,33 +27,11 @@ function esc(str: string | null | undefined): string {
     .replace(/'/g, "&#39;");
 }
 
-function minuteLabel(e: { minute: number; stoppageTime: number | null }): string {
-  return e.stoppageTime ? `${e.minute}+${e.stoppageTime}'` : `${e.minute}'`;
-}
-
-const PERIOD_LABELS: Record<string, string> = {
-  "1": "First Half",
-  "2": "Second Half",
-  "et1": "Extra Time – First Half",
-  "et2": "Extra Time – Second Half",
-  "penalties": "Penalty Shootout",
-};
-
-const EVENT_ICONS: Record<string, string> = {
-  goal: "⚽",
-  yellow_card: "🟨",
-  red_card: "🟥",
-  substitution: "🔄",
-  injury: "🏥",
-  note: "📝",
-};
-
 function buildReportHtml(match: MatchWithEvents, user: ReportUser): string {
   const dateStr = format(new Date(match.date), "MMMM d, yyyy");
   const timeStr = format(new Date(match.date), "h:mm a");
 
-  const ALL_PERIODS = ["1", "2", "et1", "et2", "penalties"];
-  const periods = match.overtimePossible ? ALL_PERIODS : ALL_PERIODS.slice(0, 2);
+  const periods = match.overtimePossible ? PERIODS : PERIODS.slice(0, 2);
 
   const eventsByPeriod = periods
     .map((p) => ({ period: p, label: PERIOD_LABELS[p], events: match.events.filter((e) => e.period === p) }))
@@ -238,8 +217,7 @@ function buildReportText(match: MatchWithEvents, user: ReportUser): string {
   const dateStr = format(new Date(match.date), "MMMM d, yyyy");
   const timeStr = format(new Date(match.date), "h:mm a");
 
-  const ALL_PERIODS = ["1", "2", "et1", "et2", "penalties"];
-  const periods = match.overtimePossible ? ALL_PERIODS : ALL_PERIODS.slice(0, 2);
+  const periods = match.overtimePossible ? PERIODS : PERIODS.slice(0, 2);
 
   const eventsByPeriod = periods
     .map((p) => ({ period: p, label: PERIOD_LABELS[p], events: match.events.filter((e) => e.period === p) }))

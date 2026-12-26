@@ -5,6 +5,7 @@ import { renderToBuffer, Document, Page, Text, View, StyleSheet } from "@react-p
 import { format } from "date-fns";
 import type { GameEvent } from "@prisma/client";
 import React from "react";
+import { PERIODS as ALL_PERIODS, PERIOD_LABELS, minuteLabel } from "@/lib/matchUi";
 
 const styles = StyleSheet.create({
   page: { fontFamily: "Helvetica", fontSize: 10, padding: 40, color: "#1a1a1a" },
@@ -41,14 +42,6 @@ type EventDetail = {
   secondYellow?: boolean;
 };
 
-const PERIOD_LABELS: Record<string, string> = {
-  "1": "First Half",
-  "2": "Second Half",
-  "et1": "Extra Time – 1st Half",
-  "et2": "Extra Time – 2nd Half",
-  "penalties": "Penalty Shootout",
-};
-
 const EVENT_SYMBOLS: Record<string, string> = {
   goal: "⚽",
   yellow_card: "🟨",
@@ -58,10 +51,6 @@ const EVENT_SYMBOLS: Record<string, string> = {
   note: "•",
 };
 
-function minuteLabel(e: { minute: number; stoppageTime: number | null }): string {
-  return e.stoppageTime ? `${e.minute}+${e.stoppageTime}'` : `${e.minute}'`;
-}
-
 function buildPdfDocument(
   match: Parameters<typeof db.match.findFirst>[0] extends undefined ? never : Awaited<ReturnType<typeof db.match.findFirst>> & { events: GameEvent[] },
   user: { name: string; badgeNumber: string | null; currentGrade: string | null; state: string | null }
@@ -70,7 +59,6 @@ function buildPdfDocument(
 
   const dateStr = format(new Date(match.date), "MMMM d, yyyy");
   const timeStr = format(new Date(match.date), "h:mm a");
-  const ALL_PERIODS = ["1", "2", "et1", "et2", "penalties"];
   const periods = match.overtimePossible ? ALL_PERIODS : ALL_PERIODS.slice(0, 2);
   const eventsByPeriod = periods
     .map((p) => ({ period: p, label: PERIOD_LABELS[p], events: match.events.filter((e) => e.period === p) }))

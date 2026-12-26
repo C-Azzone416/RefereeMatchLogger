@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
+import { AGE_GROUPS } from "@/lib/matchUi";
 
-const AGE_GROUPS = ["U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18", "U19", "Adult"];
 const LEVELS = ["Recreational", "Competitive", "State Cup", "Regional", "National"];
 const ROLES = ["Center", "AR1", "AR2"];
 

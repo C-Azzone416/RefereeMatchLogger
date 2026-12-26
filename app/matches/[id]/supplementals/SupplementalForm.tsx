@@ -12,6 +12,7 @@ import {
   offenseCodeToDetailType,
   type IncidentType,
 } from "@/lib/supplementalTypes";
+import { PERIODS, PERIOD_SHORT_LABELS, RED_REASONS } from "@/lib/matchUi";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -56,24 +57,7 @@ type Props = {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const PERIODS = [
-  { value: "1", label: "1st Half" },
-  { value: "2", label: "2nd Half" },
-  { value: "et1", label: "ET 1st" },
-  { value: "et2", label: "ET 2nd" },
-  { value: "penalties", label: "Penalties" },
-];
-
-const RED_REASONS = [
-  "Serious foul play",
-  "Violent conduct",
-  "Spitting",
-  "DOGSO - foul",
-  "DOGSO - handball",
-  "Offensive/abusive/insulting language",
-  "Second caution",
-  "Other",
-];
+const PERIOD_OPTIONS = PERIODS.map((value) => ({ value, label: PERIOD_SHORT_LABELS[value] }));
 
 const YELLOW_REASONS = [
   "Unsporting behavior",
@@ -328,7 +312,7 @@ function SecondCautionDetails({
         <Select
           value={(d.firstCautionPeriod as string) ?? ""}
           onChange={(v) => set("firstCautionPeriod", v)}
-          options={PERIODS}
+          options={PERIOD_OPTIONS}
         />
       </Field>
       <Field label="1st caution — reason *">
@@ -897,7 +881,7 @@ export default function SupplementalForm({
             {/* Time */}
             <div className="grid grid-cols-3 gap-3">
               <Field label="Period">
-                <Select value={period} onChange={setPeriod} options={PERIODS} />
+                <Select value={period} onChange={setPeriod} options={PERIOD_OPTIONS} />
               </Field>
               <Field label="Minute">
                 <input
