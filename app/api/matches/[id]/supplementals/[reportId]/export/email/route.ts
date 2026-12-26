@@ -2,11 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
-import { parseBody } from "@/lib/parseBody";
+import { emailAddress, parseBody } from "@/lib/parseBody";
 import { sendSupplementalReportEmail } from "@/lib/email";
 
 const schema = z.object({
-  to: z.email("Invalid email address"),
+  to: emailAddress,
 });
 
 export async function POST(
