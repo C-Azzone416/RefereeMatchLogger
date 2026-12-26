@@ -39,7 +39,7 @@ export const SUBMISSION_DEADLINES: Record<string, number> = {
 
 export const SUBMISSION_DESTINATIONS = [
   { value: "WYS",   label: "Washington Youth Soccer (Ridgestar)" },
-  { value: "WPL",   label: "Washington Premier League (Ridgestar)" },
+  { value: "WPL",   label: "Washington Premier League (GotSport)" },
   { value: "WASA",  label: "Washington Adult Soccer" },
   { value: "USSF",  label: "US Soccer" },
   { value: "email", label: "Email to league/assignor" },
