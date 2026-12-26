@@ -94,9 +94,9 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 | Method | Route | Description |
 |---|---|---|
 | POST | `/api/auth/register` | Create account and send a verification code |
-| POST | `/api/auth/verify-email` | Verify email with the 6-digit code (3 attempts per code; a new code is issued at most once a minute, including by registering again) |
+| POST | `/api/auth/verify-email` | Verify email with the 6-digit code (3 attempts per code; a new code is issued at most once a minute, including by registering again; errors may carry `tooManyAttempts` or `expired`) |
 | POST | `/api/auth/resend-verification` | Send a new verification code |
-| POST | `/api/auth/login` | Log in (email must be verified) |
+| POST | `/api/auth/login` | Log in (email must be verified; otherwise 403 with `emailVerified: false`) |
 | POST | `/api/auth/logout` | Log out |
 | POST | `/api/auth/forgot-password` | Send a password-reset link |
 | POST | `/api/auth/reset-password` | Set a new password using a reset token |

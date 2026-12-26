@@ -36,38 +36,13 @@ Custom Tailwind classes defined in `globals.css`:
 - `.card` — white rounded card with shadow
 - `.pitch-bg` — repeating stripe background for headers
 
-Brand color: `brand-*` (green, `#16a34a`). Mobile-first, `max-w-lg mx-auto`, no desktop-specific layouts yet.
+Brand color: `brand-*` (green, `#16a34a`). Mobile-first; the register form is the one two-column desktop layout.
 
-## Current Pages & Components
+Shared labels and formatting live in `lib/matchUi.ts` and `lib/profileOptions.ts`.
 
-| Route | Type | Description |
-|---|---|---|
-| `/` | Server | Redirect to dashboard or login |
-| `/login` | Client | Login form |
-| `/register` | Client | Register form |
-| `/dashboard` | Server | Stats summary + last 10 matches |
-| `/matches/new` | Client | New match form |
-| `/matches/[id]` | Server | Match detail with event list |
-| `/matches/[id]/log` | Client (`GameLog.tsx`) | Live game logging with modal entry form |
-| `/matches/[id]/report` | Server | Printable official match report |
-| `/profile` | Server + Client (`ProfileForm.tsx`) | Profile & password management |
+## Backlog
 
-**Shared components:**
-- `components/JerseyColorPicker.tsx` — searchable color picker dropdown
-- `app/matches/[id]/MatchReportActions.tsx` — export actions (PDF, CSV, email)
-- `app/matches/[id]/report/PrintButton.tsx` — print trigger
-
-## Known Gaps (Backlog)
-
-1. No `/matches` list page — dashboard has a "View all →" link but the page doesn't exist
-2. No supplemental report UI — backend has full CRUD but no frontend for it
-3. No match list filter UI — backend supports filters but no UI exposes them
-4. `MatchReportActions` references unimplemented APIs (`/pdf`, `/arbiter`, `/email`)
-5. Duplicated utilities across files — `minuteLabel`, `PERIOD_LABELS`, `EVENT_EMOJI` copy-pasted across multiple files
-6. Dashboard queries DB directly — should use `GET /api/matches` instead
-7. No loading/skeleton states for async data
-8. No error boundaries in complex client components (e.g., `GameLog`)
-9. No PWA manifest file — `layout.tsx` references `/manifest.json` but it doesn't exist
+The backlog lives in GitHub issues (`gh issue list`). Check the code and `README.md` before assuming something is missing.
 
 ## Rules
 
