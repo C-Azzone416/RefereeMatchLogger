@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
+import { format } from "date-fns";
 
 export async function POST(req: NextRequest) {
   try {
@@ -126,6 +127,9 @@ export async function GET(req: NextRequest) {
     // Replace raw events array with lightweight summary counts
     const matches = rows.map(({ events, _count, ...match }) => ({
       ...match,
+      // Formatted here, like the other pages, so the browser's timezone
+      // cannot shift the kick-off date that was entered.
+      dateLabel:         format(match.date, "MMM d, yyyy"),
       goalCount:         events.filter((e) => e.eventType === "goal").length,
       yellowCards:       events.filter((e) => e.eventType === "yellow_card").length,
       redCards:          events.filter((e) => e.eventType === "red_card").length,

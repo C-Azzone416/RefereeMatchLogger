@@ -108,7 +108,7 @@ All routes except the auth routes require a logged-in session (cookie). Errors r
 ### Matches
 | Method | Route | Description |
 |---|---|---|
-| GET | `/api/matches` | List matches. Defaults to the last 30 days. Supports `role`, `ageGroup`, `competitionLevel`, `dateFrom`, `dateTo`, `q`, `limit` (default 20, max 100), and `offset` query params |
+| GET | `/api/matches` | List matches (each with a `dateLabel` for display). Defaults to the last 30 days. Supports `role`, `ageGroup`, `competitionLevel`, `dateFrom`, `dateTo`, `q`, `limit` (default 20, max 100), and `offset` query params |
 | POST | `/api/matches` | Create a match |
 | GET | `/api/matches/[id]` | Match detail with events and a pending supplemental count |
 | PATCH | `/api/matches/[id]` | Update scores, half-time scores, coaches, half length, overtime flag, narrative, abandon status, ET/PK flags, and center/AR officials |

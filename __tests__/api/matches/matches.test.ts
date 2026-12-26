@@ -254,3 +254,16 @@ describe("GET /api/matches", () => {
     expect(res.status).toBe(500);
   });
 });
+
+describe("GET /api/matches date label", () => {
+  it("labels each match with its kick-off date as stored", async () => {
+    authSession();
+    vi.mocked(db.match.count).mockResolvedValue(1);
+    vi.mocked(db.match.findMany).mockResolvedValue([
+      { date: new Date(2026, 2, 7, 23, 30), events: [], _count: { supplementalReports: 0 } },
+    ] as any);
+
+    const body = await (await GET(getRequest())).json();
+    expect(body.matches[0].dateLabel).toBe("Mar 7, 2026");
+  });
+});
