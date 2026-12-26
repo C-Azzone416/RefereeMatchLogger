@@ -12,7 +12,7 @@ type DatePreset = "30d" | "90d" | "season" | "all";
 
 interface Match {
   id: string;
-  date: string;
+  dateLabel: string;
   homeTeam: string;
   awayTeam: string;
   homeScore: number;
@@ -32,10 +32,10 @@ function dateFromPreset(preset: DatePreset): string {
   switch (preset) {
     case "30d":
       d.setDate(d.getDate() - 30);
-      return d.toISOString().split("T")[0];
+      return format(d, "yyyy-MM-dd");
     case "90d":
       d.setDate(d.getDate() - 90);
-      return d.toISOString().split("T")[0];
+      return format(d, "yyyy-MM-dd");
     case "season":
       return `${d.getFullYear()}-01-01`;
     case "all":
@@ -212,7 +212,7 @@ export default function MatchesPage() {
                   <span className="font-bold text-gray-900 flex-1 text-right truncate text-sm">{match.awayTeam}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs text-gray-400">
-                  <span>{format(new Date(match.date), "MMM d, yyyy")} · {match.ageGroup} {match.gender}</span>
+                  <span>{match.dateLabel} · {match.ageGroup} {match.gender}</span>
                   <div className="flex items-center gap-1.5">
                     {match.yellowCards > 0 && (
                       <span className="bg-yellow-100 text-yellow-700 rounded px-1.5 py-0.5 font-medium">{match.yellowCards} YC</span>

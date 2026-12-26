@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { format } from "date-fns";
 import JerseyColorPicker from "@/components/JerseyColorPicker";
 import { fetchJson } from "@/lib/fetchJson";
 
@@ -19,7 +20,8 @@ export default function NewMatchPage() {
   const [halfLength, setHalfLength] = useState(45);
   const [overtimePossible, setOvertimePossible] = useState(false);
 
-  const today = new Date().toISOString().split("T")[0];
+  // The referee's local date and time (toISOString would give the UTC date)
+  const today = format(new Date(), "yyyy-MM-dd");
   const now = new Date().toTimeString().slice(0, 5);
 
   const [form, setForm] = useState({
