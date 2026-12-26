@@ -96,6 +96,13 @@ describe("POST /api/matches/[id]/export/email", () => {
     expect(body.error).toMatch(/invalid email/i);
   });
 
+  it("accepts an address an account can be registered with", async () => {
+    authSession();
+    vi.mocked(db.match.findFirst).mockResolvedValue(null);
+    const res = await POST(postRequest({ to: "o&m@example.com" }), { params });
+    expect(res.status).toBe(404);
+  });
+
   it("returns 404 when match is not found", async () => {
     authSession();
     vi.mocked(db.match.findFirst).mockResolvedValue(null);
