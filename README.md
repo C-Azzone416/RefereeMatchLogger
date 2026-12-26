@@ -172,6 +172,7 @@ Submission destinations and deadlines are defined in `lib/supplementalTypes.ts`.
 
 ## Development notes
 
+- `*.tsbuildinfo` is TypeScript's local build cache and is not tracked.
 - Period, event and card-reason labels shared by screens, reports and emails live in `lib/matchUi.ts`; referee grades and US states are in `lib/profileOptions.ts`.
 - Security headers (CSP, frame, content-type, referrer and permissions policies, plus HSTS in production) are set in `next.config.ts`. A new external script, font, image or API host must be added to the CSP there.
 - Tests: `npm test` runs the Vitest suite in `__tests__/`. It mocks the database, so no PostgreSQL is needed. Vitest needs Node 20.19+ or 22.12+.
