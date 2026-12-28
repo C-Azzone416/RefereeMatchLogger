@@ -42,5 +42,9 @@
     "tsx": "^4.21.0",
     "typescript": "^5",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "effect": "3.22.1",
+    "deepmerge-ts": "8.0.0"
   }
 }
